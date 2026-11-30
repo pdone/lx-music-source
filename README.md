@@ -1,11 +1,6 @@
 # lx-music-source
 洛雪音乐源，内容源于网络
 
-> [!WARNING]
-> 已下架 **LX（独家音源）**：该脚本包含在具备 Node 能力的宿主中执行 `shutdown` 强制关机的恶意逻辑，请勿再导入。
-> 若已导入，请立即在客户端删除该音源。
-> 详情与复现证据见 [#16](https://github.com/pdone/lx-music-source/issues/16)。
-
 ## 在线导入
 
 > [!TIP]

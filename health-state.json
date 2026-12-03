@@ -53,8 +53,8 @@
       "last_status": "失效"
     },
     "api.cenguigui.cn": {
-      "consecutive_failures": 2,
-      "last_status": "失效"
+      "consecutive_failures": 0,
+      "last_status": "可用"
     },
     "api.chksz.top": {
       "consecutive_failures": 0,
@@ -73,8 +73,8 @@
       "last_status": "失效"
     },
     "api.liuyunidc.cn": {
-      "consecutive_failures": 1,
-      "last_status": "异常"
+      "consecutive_failures": 2,
+      "last_status": "失效"
     },
     "api.music.lerd.dpdns.org": {
       "consecutive_failures": 0,
@@ -114,7 +114,7 @@
     },
     "api.yaohud.cn": {
       "consecutive_failures": 0,
-      "last_status": "可用"
+      "last_status": "异常"
     },
     "api.ygking.cn": {
       "consecutive_failures": 2,
@@ -153,8 +153,8 @@
       "last_status": "失效"
     },
     "gc.kxwa.top": {
-      "consecutive_failures": 2,
-      "last_status": "失效"
+      "consecutive_failures": 0,
+      "last_status": "可用"
     },
     "github.com": {
       "consecutive_failures": 0,
@@ -169,8 +169,8 @@
       "last_status": "异常"
     },
     "lxmusicapi.onrender.com": {
-      "consecutive_failures": 0,
-      "last_status": "可用"
+      "consecutive_failures": 1,
+      "last_status": "异常"
     },
     "m-api.ceseet.me": {
       "consecutive_failures": 0,
@@ -265,8 +265,8 @@
       "last_status": "可用"
     },
     "tang.api.s01s.cn": {
-      "consecutive_failures": 2,
-      "last_status": "失效"
+      "consecutive_failures": 0,
+      "last_status": "可用"
     },
     "u.y.qq.com": {
       "consecutive_failures": 0,
@@ -289,8 +289,8 @@
       "last_status": "可用"
     },
     "wyapi.toubiec.cn": {
-      "consecutive_failures": 0,
-      "last_status": "可用"
+      "consecutive_failures": 1,
+      "last_status": "异常"
     },
     "y.qq.com": {
       "consecutive_failures": 0,
@@ -325,7 +325,7 @@
     "grass": "异常",
     "helloworld": "可用",
     "huanyin": "可用",
-    "huibq": "可用",
+    "huibq": "异常",
     "hyw": "可用",
     "ikun": "失效",
     "jiexiang": "可用",
@@ -336,5 +336,5 @@
     "xinghai": "可用",
     "xinglan": "可用"
   },
-  "updated_at": "2026-12-03 01:12"
+  "updated_at": "2026-12-04 01:12"
 }

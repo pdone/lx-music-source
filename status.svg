@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="380" height="520" viewBox="0 0 380 520" role="img" aria-labelledby="health-title health-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="494" viewBox="0 0 380 494" role="img" aria-labelledby="health-title health-desc">
   <title id="health-title">音源可用性</title>
-  <desc id="health-desc">共 17 个音源的状态检测结果，状态更新于 2026-12-05 01:09（北京时间）</desc>
+  <desc id="health-desc">共 16 个音源的状态检测结果，状态更新于 2026-12-05 17:21（北京时间）</desc>
 <style>
+  :root{color-scheme:light dark}
   .bg{fill:#ffffff}
   .rule{stroke:#e5e7eb;stroke-width:1}
   .fg{fill:#111827}
@@ -19,7 +20,7 @@
     .ok{fill:#3fb950}.warn{fill:#d29922}.dead{fill:#f85149}.na{fill:#a371f7}
   }
 </style>
-  <rect class="bg" width="380" height="520"/>
+  <rect class="bg" width="380" height="494"/>
   <text class="fg h" x="24" y="28">音源</text>
   <text class="fg h" x="228" y="28">状态</text>
   <line class="rule" x1="24" y1="38" x2="356" y2="38"/>
@@ -65,15 +66,12 @@
   <text class="fg cell" x="24" y="401">grass</text>
   <circle class="dot warn" cx="228" cy="397" r="5"/>
   <text class="fg cell" x="244" y="401">异常</text>
-  <text class="fg cell" x="24" y="427">juhe</text>
+  <text class="fg cell" x="24" y="427">huibq</text>
   <circle class="dot warn" cx="228" cy="423" r="5"/>
   <text class="fg cell" x="244" y="427">异常</text>
-  <text class="fg cell" x="24" y="453">huibq</text>
-  <circle class="dot dead" cx="228" cy="449" r="5"/>
-  <text class="fg cell" x="244" y="453">失效</text>
-  <text class="fg cell" x="24" y="479">ikun</text>
-  <circle class="dot dead" cx="228" cy="475" r="5"/>
-  <text class="fg cell" x="244" y="479">失效</text>
-  <line class="rule" x1="24" y1="488" x2="356" y2="488"/>
-  <text class="muted foot" x="24" y="508">状态更新于 2026-12-05 01:09（北京时间）</text>
+  <text class="fg cell" x="24" y="453">juhe</text>
+  <circle class="dot warn" cx="228" cy="449" r="5"/>
+  <text class="fg cell" x="244" y="453">异常</text>
+  <line class="rule" x1="24" y1="462" x2="356" y2="462"/>
+  <text class="muted foot" x="24" y="482">状态更新于 2026-12-05 17:21（北京时间）</text>
 </svg>

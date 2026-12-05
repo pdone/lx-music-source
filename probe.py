@@ -22,11 +22,15 @@
 
 import argparse
 import json
+import queue
 import re
+import socket
+import ssl
 import sys
+import threading
 import time
 import traceback
-from concurrent.futures import ThreadPoolExecutor
+from collections import Counter, defaultdict, namedtuple
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib import error as urllib_error
@@ -44,9 +48,11 @@ if hasattr(sys.stdout, 'reconfigure'):
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
-PROBE_TIMEOUT = 10  # 单目标探测超时（秒）
-MAX_WORKERS = 8     # 并发探测线程上限
-FAIL_THRESHOLD = 2  # 连续失败多少次判定为"失效"
+PROBE_TIMEOUT = 5          # 单次 HTTP 请求超时（秒）
+ROUND_BUDGET_SECONDS = 8.0  # 一轮探测的总预算（秒），到期未完成按超时处理
+RETRY_MIN_BUDGET = 1.0     # 剩余预算低于该值时不再重试失败目标
+MAX_WORKERS = 16           # 并发探测线程上限
+FAIL_THRESHOLD = 2         # 连续失败多少次判定为"失效"
 USER_AGENT = 'lx-music-source-health-check/1.0 (+https://github.com/pdone/lx-music-source)'
 BEIJING_TZ = timezone(timedelta(hours=8))  # 北京时间（UTC+8）
 
@@ -63,10 +69,6 @@ STATUS_ICON = {
     STATUS_UNKNOWN: '⚪',
 }
 
-# 主机名（兼容 punycode 域名，如 88.lxmusic.xn--fiqs8s）
-RE_HOST = re.compile(r'https?://((?:[A-Za-z0-9-]+\.)+(?:xn--[A-Za-z0-9-]+|[A-Za-z]{2,}))')
-# IPv4 字面量（qdy 含裸 IP 链路）
-RE_IPV4 = re.compile(r'https?://((?:\d{1,3}\.){3}\d{1,3})')
 # 裸 IPv4 字面量（探测时判断是否走 http，不含 scheme）
 RE_IPV4_LITERAL = re.compile(r'(?:\d{1,3}\.){3}\d{1,3}')
 # 连续十六进制转义串（字符串阵列混淆，如 flower/grass）。
@@ -92,6 +94,21 @@ RE_SERVER_CONFIG = re.compile(r"SERVER_SCRIPT_CONFIG'?\]?\s*=\s*(\{[^{}]*\})")
 #   www.w3.org  —— XML 命名空间噪音；
 #   gistry.npm  —— registry.npmjs.org 被混淆阵列拆断后的碎片，非真实主机。
 DOMAIN_BLOCKLIST = {'www.w3.org', 'gistry.npm'}
+# 与音源自有上游无关的噪声域名：平台官方域名、代码托管与分享链接。
+NOISE_EXACT = DOMAIN_BLOCKLIST | {
+    'github.com', 't.me',
+    'music.163.com', 'interface3.music.163.com',
+    'y.qq.com', 'u.y.qq.com', 'ut.y.qq.com', 'qm.qq.com',
+    'www.kugou.com', 'wwwapi.kugou.com', 'm.kugou.com',
+    'www.kuwo.cn', 'mobi.kuwo.cn', 'nmobi.kuwo.cn', 'search.kuwo.cn',
+    'music.migu.cn', 'app.c.nf.migu.cn',
+}
+# 平台官方域名后缀（qqmusic 流媒体主机等按后缀覆盖）
+NOISE_SUFFIXES = ('qqmusic.qq.com', 'kugou.com', 'kuwo.cn', 'migu.cn')
+# 源码中的完整 URL；路径用于挑选代表接口
+RE_URL = re.compile(r'https?://[^\s"\'\`\\<>()]+')
+# 合法域名（含 punycode）；模板串如 https://${domain}/ 会被排除
+RE_VALID_HOST = re.compile(r'(?:[a-z0-9-]+\.)+[a-z0-9-]+')
 
 # SVG 报告排版参数。状态以图形圆点呈现，不依赖 emoji 字形；
 # 整图绘制不透明底色，避免深色主题下的对比度问题。
@@ -137,8 +154,8 @@ def _iter_join_parts(tails):
                 yield [first, second]
 
 
-def _joined_ipv4_hosts(fragments):
-    """把被阵列切碎的地址片段拼回 IPv4 主机名。
+def _joined_ipv4_urls(fragments):
+    """把被阵列切碎的地址片段拼回完整 URL（仅采纳 IPv4 字面量）。
 
     混淆阵列的元素顺序不等于原文顺序（'http://97.' 的下一个元素往往是
     另一条 URL 的片段，如 'js.org/flo'），因此不做顺序拼接，而以带 scheme
@@ -147,31 +164,71 @@ def _joined_ipv4_hosts(fragments):
     """
     heads = [f for f in fragments if RE_SCHEME_HEAD.match(f)]
     tails = [f for f in fragments if RE_ADDR_TAIL.fullmatch(f)][:MAX_TAIL_CANDIDATES]
-    hosts = set()
+    urls = set()
     for head in heads:
         for parts in _iter_join_parts(tails):
             url = head + ''.join(parts)
             if len(url) > MAX_URL_LEN:
                 continue
-            host = urlsplit(url).hostname
+            try:
+                host = urlsplit(url).hostname
+            except ValueError:
+                continue
             if host and RE_IPV4_LITERAL.fullmatch(host):
-                hosts.add(host.lower())
-    return hosts
+                urls.add(url)
+    return urls
 
 
-def extract_hosts(text):
-    """从音源源码中静态提取上游主机名，不执行脚本代码。"""
-    hosts = set()
-    for regex in (RE_HOST, RE_IPV4):
-        hosts.update(m.lower() for m in regex.findall(text))
+def _normalize_path(raw_path):
+    path = raw_path or '/'
+    if not path.startswith('/'):
+        path = '/' + path
+    return path
+
+
+def _is_valid_host(host):
+    if not host:
+        return False
+    if RE_IPV4_LITERAL.fullmatch(host):
+        return True
+    return bool(RE_VALID_HOST.fullmatch(host)) and '.' in host
+
+
+def _is_usable_path(path):
+    return not any(ch in path for ch in '{} $`"')
+
+
+def extract_targets(text):
+    """从音源源码中静态提取 {主机: 路径计数}，不执行脚本代码。
+
+    只统计不带 query 的 URL：带 query 的调用往往依赖参数，去掉参数后
+    未必是有效接口，不能作为独立探测目标。
+    """
+    target_paths = defaultdict(Counter)
+
+    def add_url(url):
+        try:
+            split = urlsplit(url)
+        except ValueError:
+            return
+        host = (split.hostname or '').lower()
+        if not _is_valid_host(host):
+            return
+        paths = target_paths[host]
+        if split.query:
+            return
+        paths[_normalize_path(split.path)] += 1
+
+    for url in RE_URL.findall(text):
+        add_url(url)
     # 十六进制转义字符串解码（flower/grass 的上游地址以此形式存储）
     fragments = _decode_hex_fragments(text)
     for decoded in fragments:
-        # 片段本身就是带 scheme 的完整 URL
-        for regex in (RE_HOST, RE_IPV4):
-            hosts.update(m.lower() for m in regex.findall(decoded))
-    # 被阵列切碎的地址：拼回完整 IPv4（如 'http://97.' + '64.37.235/'）
-    hosts.update(_joined_ipv4_hosts(fragments))
+        for url in RE_URL.findall(decoded):
+            add_url(url)
+    # 被阵列切碎的地址：拼回完整 IPv4 URL（如 'http://97.' + '64.37.235/'）
+    for url in _joined_ipv4_urls(fragments):
+        add_url(url)
     # 头部服务端下发配置（lx 音源的 apiUrl 是 JSON 转义斜杠，只能整块解析）
     for raw in RE_SERVER_CONFIG.findall(text):
         try:
@@ -180,20 +237,57 @@ def extract_hosts(text):
             continue
         api_url = config.get('apiUrl') or config.get('api_url')
         if api_url:
-            host = urlsplit(api_url).hostname
-            if host:
-                hosts.add(host.lower())
-    return sorted(hosts - DOMAIN_BLOCKLIST)
+            add_url(api_url)
+    return dict(target_paths)
 
 
-def discover_sources():
-    """返回 [(音源名, [上游主机...]), ...]，按目录名排序保证输出稳定。"""
-    sources = []
-    for latest in sorted(ROOT.glob('*/latest.js')):
+def extract_hosts(text):
+    """兼容旧接口：返回提取到的主机名（含噪声，供调试）。"""
+    return sorted(extract_targets(text))
+
+
+def is_noise_host(host):
+    """判断主机是否为平台官方域名、代码托管或分享链接等噪声。"""
+    host = host.lower().rstrip('.')
+    if host in NOISE_EXACT:
+        return True
+    return any(host == suffix or host.endswith('.' + suffix) for suffix in NOISE_SUFFIXES)
+
+
+def choose_path(path_counts):
+    """挑选代表接口路径。
+
+    只在该主机存在唯一一个无歧义的非根路径时使用它；存在多个不同接口
+    路径（共享主机的不同调用方）或只有根路径时，使用 `/` 以避免把某个
+    调用方的参数化接口套用到其他音源。
+    """
+    candidates = {path for path in path_counts if path != '/' and _is_usable_path(path)}
+    if len(candidates) == 1:
+        return next(iter(candidates))
+    return '/'
+
+
+def discover_sources(root=ROOT):
+    """发现音源与探测目标。
+
+    返回 (sources, targets)：
+      sources —— [(音源名, [自有上游主机...]), ...]，按目录名排序；
+      targets —— {主机: 代表接口路径}，全局去重，噪声主机不进入。
+    """
+    raw_sources = []
+    global_paths = defaultdict(Counter)
+    for latest in sorted(root.glob('*/latest.js')):
         name = latest.parent.name
         text = latest.read_text(encoding='utf-8', errors='ignore')
-        sources.append((name, extract_hosts(text)))
-    return sources
+        target_paths = {
+            host: counts for host, counts in extract_targets(text).items()
+            if not is_noise_host(host)
+        }
+        raw_sources.append((name, sorted(target_paths)))
+        for host, counts in target_paths.items():
+            global_paths[host].update(counts)
+    targets = {host: choose_path(counts) for host, counts in global_paths.items()}
+    return raw_sources, dict(sorted(targets.items()))
 
 
 def _elapsed_ms(start):
@@ -201,42 +295,153 @@ def _elapsed_ms(start):
     return int((time.monotonic() - start) * 1000)
 
 
-def probe_host(host, port=None):
-    """对单个上游发起 GET 探测。
+ProbeResult = namedtuple('ProbeResult', 'raw code elapsed_ms error')
 
-    返回 (raw, http_code, elapsed_ms)，raw 取值：
-      'ok'     —— 2xx 响应；
-      'warn'   —— 获得 HTTP 响应但非 2xx（401/403/429/5xx 等，上游存活）；
-      'failed' —— 连接拒绝 / DNS 失败 / TLS 失败 / 超时等不可达情形。
 
-    port 仅供测试注入（本地构造目标），生产调用不传。
-    """
-    # IPv4 字面量无 TLS 证书，走 http；其余走 https
-    scheme = 'http' if RE_IPV4_LITERAL.fullmatch(host) else 'https'
+def classify_error(exc):
+    """把探测异常归类为 dns_nxdomain / dns_transient / refused / tls / timeout / other。"""
+    reason = exc.reason if isinstance(exc, urllib_error.URLError) else exc
+    if isinstance(reason, socket.gaierror):
+        not_found = {
+            getattr(socket, 'EAI_NONAME', None),
+            getattr(socket, 'EAI_NODATA', None),
+            11001,  # Windows: host not found
+        }
+        return 'dns_nxdomain' if reason.errno in not_found else 'dns_transient'
+    if isinstance(reason, ssl.SSLError):
+        return 'tls'
+    if isinstance(reason, (ConnectionRefusedError, ConnectionResetError, ConnectionAbortedError)):
+        return 'refused'
+    if isinstance(reason, TimeoutError) or isinstance(exc, TimeoutError):
+        return 'timeout'
+    return 'other'
+
+
+def _probe_url(host, path, scheme, port=None, context=None):
     authority = host if port is None else '{}:{}'.format(host, port)
-    url = '{}://{}/'.format(scheme, authority)
-    start = time.monotonic()
+    url = '{}://{}{}'.format(scheme, authority, path or '/')
     try:
         req = urllib_request.Request(url, method='GET', headers={'User-Agent': USER_AGENT})
-        with urllib_request.urlopen(req, timeout=PROBE_TIMEOUT) as resp:
+        kwargs = {} if context is None else {'context': context}
+        with urllib_request.urlopen(req, timeout=PROBE_TIMEOUT, **kwargs) as resp:
             code = resp.status
-            raw = 'ok' if 200 <= code < 300 else 'warn'
-            return raw, code, _elapsed_ms(start)
+            return ProbeResult('ok' if 200 <= code < 300 else 'warn', code, 0, None)
     except urllib_error.HTTPError as exc:
         # 能拿到 HTTP 状态码说明上游存活
-        return 'warn', exc.code, _elapsed_ms(start)
-    except Exception:
-        # 其余（连接拒绝/DNS/TLS/超时等）一律视为不可达
-        return 'failed', None, _elapsed_ms(start)
+        code = exc.code
+        exc.close()
+        return ProbeResult('warn', code, 0, None)
+    except Exception as exc:
+        return ProbeResult('failed', None, 0, classify_error(exc))
 
 
-def resolve_status(raw, prev_fail_count):
+def _unverified_context():
+    """仅用于可达性判断：不校验证书，不发送凭据、不读取响应体。"""
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    return context
+
+
+def _probe_path(host, path, port=None):
+    """探测单个路径，带 TLS 关闭校验重试与 https -> http 回退。"""
+    start = time.monotonic()
+    literal = bool(RE_IPV4_LITERAL.fullmatch(host))
+    scheme = 'http' if literal else 'https'
+    result = _probe_url(host, path, scheme, port)
+    if result.raw != 'failed':
+        return result._replace(elapsed_ms=_elapsed_ms(start))
+    if not literal:
+        if result.error == 'tls':
+            retried = _probe_url(host, path, 'https', port, context=_unverified_context())
+            if retried.raw != 'failed':
+                return retried._replace(elapsed_ms=_elapsed_ms(start))
+            result = retried
+        fallback = _probe_url(host, path, 'http', port)
+        if fallback.raw != 'failed':
+            return fallback._replace(elapsed_ms=_elapsed_ms(start))
+    return result._replace(elapsed_ms=_elapsed_ms(start))
+
+
+_STATUS_RANK = {'ok': 2, 'warn': 1, 'failed': 0}
+
+
+def probe_target(host, path='/', port=None):
+    """探测「主机 + 路径」；接口路径非 2xx 时回退根路径，取更好的结果。"""
+    result = _probe_path(host, path, port)
+    if path != '/' and result.raw != 'ok':
+        root = _probe_path(host, '/', port)
+        if _STATUS_RANK[root.raw] > _STATUS_RANK[result.raw]:
+            return root
+    return result
+
+
+def probe_host(host, port=None):
+    """兼容旧接口：探测主机根路径。"""
+    return probe_target(host, '/', port=port)
+
+
+def _probe_round(pairs, deadline, workers=MAX_WORKERS):
+    """在 deadline 前并发探测 (host, path) 列表；daemon 线程不阻塞进程退出。"""
+    results = {}
+    if not pairs:
+        return results
+    completed = queue.Queue()
+    semaphore = threading.BoundedSemaphore(max(1, workers))
+
+    def worker(host, path):
+        with semaphore:
+            try:
+                result = probe_target(host, path)
+            except Exception:
+                result = ProbeResult('failed', None, 0, 'other')
+        completed.put(((host, path), result))
+
+    pairs = sorted(pairs)
+    for host, path in pairs:
+        threading.Thread(target=worker, args=(host, path), daemon=True).start()
+    total = len(pairs)
+    received = 0
+    while received < total:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        try:
+            key, result = completed.get(timeout=remaining)
+        except queue.Empty:
+            break
+        results[key] = result
+        received += 1
+    return results
+
+
+def probe_all(targets, budget=ROUND_BUDGET_SECONDS, workers=MAX_WORKERS):
+    """执行一轮探测；非 NXDOMAIN 失败在剩余预算内重试一次。"""
+    pairs = list(targets.items())
+    deadline = time.monotonic() + budget
+    results = _probe_round(pairs, deadline, workers)
+    for key in pairs:
+        results.setdefault(key, ProbeResult('failed', None, int(budget * 1000), 'timeout'))
+    retry = [
+        (host, path) for host, path in pairs
+        if results[(host, path)].raw == 'failed' and results[(host, path)].error != 'dns_nxdomain'
+    ]
+    if retry and deadline - time.monotonic() >= RETRY_MIN_BUDGET:
+        retried = _probe_round(retry, deadline, workers)
+        for key, result in retried.items():
+            if result.raw != 'failed':
+                results[key] = result
+    return results
+
+
+def resolve_status(raw, prev_fail_count, error=None):
     """结合历史失败计数做滞后判定。
 
     返回 (状态, 新的连续失败计数)：
-      2xx         → 可用，计数清零（单次成功立即恢复）；
-      非 2xx HTTP → 异常，计数清零（有响应即证明上游存活）；
-      不可达      → 计数 +1，未达阈值显示异常，达到阈值才判失效。
+      2xx             → 可用，计数清零（单次成功立即恢复）；
+      非 2xx HTTP     → 异常，计数清零（有响应即证明上游存活）；
+      域名不存在      → 失效，计数直接封顶（不可逆信号，无需等待）；
+      其余不可达      → 计数 +1，未达阈值显示异常，达到阈值才判失效。
 
     计数封顶于 FAIL_THRESHOLD：判定失效后不再继续递增，避免长期失效的
     主机让状态文件每天产生无意义差异。
@@ -245,6 +450,8 @@ def resolve_status(raw, prev_fail_count):
         return STATUS_OK, 0
     if raw == 'warn':
         return STATUS_WARN, 0
+    if error == 'dns_nxdomain':
+        return STATUS_DEAD, FAIL_THRESHOLD
     fail_count = min(prev_fail_count + 1, FAIL_THRESHOLD)
     if fail_count >= FAIL_THRESHOLD:
         return STATUS_DEAD, fail_count
@@ -305,11 +512,14 @@ def render_time_line(updated_at):
 def _svg_style():
     """返回内嵌样式：浅色为默认配色，深色由 prefers-color-scheme 覆盖。
 
+    根节点声明 color-scheme: light dark，使 SVG 作为 <img> 嵌入时由宿主
+    页面的配色方案决定（GitHub 的浅色/深色主题），而不是只跟随系统偏好。
     配色与排版取值与仓库内的 Star History 图（star-history.svg）保持一致，
     使两张图在同一页面下观感统一。
     """
     return '\n'.join([
         '<style>',
+        '  :root{color-scheme:light dark}',
         '  .bg{fill:#ffffff}',
         '  .rule{stroke:#e5e7eb;stroke-width:1}',
         '  .fg{fill:#111827}',
@@ -426,14 +636,9 @@ def run(svg_path=None):
     svg_path 非空时把报告写成 SVG 到该路径；状态文件仅在内容变化时重写，
     因此无状态变化的运行不产生任何文件差异。
     """
-    sources = discover_sources()
-    # 同一域名只探测一次（满足频率约束，多音源共享链路时复用结果）
-    unique_hosts = sorted({host for _, hosts in sources for host in hosts})
-    probe_results = {}
-    if unique_hosts:
-        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-            for host, result in zip(unique_hosts, pool.map(probe_host, unique_hosts)):
-                probe_results[host] = result
+    sources, targets = discover_sources()
+    # 同一「主机 + 路径」只探测一次（多音源共享链路时复用结果）
+    probe_results = probe_all(targets)
 
     state = load_state()
     current_time = datetime.now(BEIJING_TZ).strftime('%Y-%m-%d %H:%M')
@@ -441,14 +646,18 @@ def run(svg_path=None):
     new_hosts = {}
     for name, hosts in sources:
         if not hosts:
-            # 无法静态提取上游域名的音源：不进入报告（探测与状态持久化也不涉及）
+            # 无法静态提取自有上游的音源：不进入报告（探测与状态持久化也不涉及）
             continue
         for host in hosts:
-            raw = probe_results[host][0]
+            result = probe_results[(host, targets[host])]
             prev_fail_count = state['hosts'].get(host, {}).get('consecutive_failures', 0)
-            status, fail_count = resolve_status(raw, prev_fail_count)
-            new_hosts[host] = {'consecutive_failures': fail_count, 'last_status': status}
-            # 报告仅两列，code/elapsed 不进入行数据（探测结果本身已在 probe_host 内记录）
+            status, fail_count = resolve_status(result.raw, prev_fail_count, result.error)
+            new_hosts[host] = {
+                'consecutive_failures': fail_count,
+                'last_status': status,
+                'last_error': result.error,
+            }
+            # 报告仅两列，code/elapsed 不进入行数据（探测结果本身已在 probe_target 内记录）
             link_rows.append({'source': name, 'host': host, 'status': status})
 
     # 渲染层聚合：每个音源仅一行

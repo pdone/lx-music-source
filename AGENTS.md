@@ -40,9 +40,19 @@ python probe.py                  # 只在标准输出打印表格
 python probe.py --svg status.svg # 额外把报告写成 SVG 图片
 ```
 
-- 仅用标准库，静态提取上游主机名，不执行音源脚本
-- 探测状态读写在 `.health-state.json`（本地生成，已在 `.gitignore` 中）
+- 仅用标准库，静态提取自有上游主机与接口路径，不执行音源脚本
+- 目标筛选：平台官方域名、代码托管与分享链接等噪声不探测；某主机只有唯一一个无 query 的非根路径时优先探测该路径，否则用根路径，接口路径非 2xx 时回退根路径取更好的结果
+- 整轮探测有固定总预算（默认 8 秒）与并发上限（默认 16）；TLS 证书异常会关闭校验重试，https 失败会回退 `http://`；域名不存在（NXDOMAIN）直接判失效，其余失败沿用连续两轮滞后判定
+- 探测状态读写在 `.health-state.json`（本地生成，已在 `.gitignore` 中），每个主机记录连续失败计数、状态与最后错误类型
 - 脚本不修改 `README.md`；CI 只在状态变化时把报告与状态推送到 `health-status` 分支，`README.md` 以固定链接引用该图片
+
+### 运行探测测试
+
+```bash
+python -m unittest discover -s tests
+```
+
+使用标准库 `unittest`，核心用例不访问外网。
 
 ### 添加新版本
 

@@ -4,6 +4,7 @@
 
 ## 项目结构
 
+- `archive/` - 已归档的失效音源（仅留档，不再维护，请勿导入）
 - `changqing/` - 长青 SVIP 音源
 - `fish/` - fish_music 音源
 - `flower/` - 野花源
@@ -12,12 +13,10 @@
 - `huanyin/` - 幻音音源
 - `huibq/` - Huibq 源
 - `hyw/` - HYWmusic 公益版
-- `ikun/` - ikun 源
 - `jiexiang/` - 杰翔聚合音源
 - `juhe/` - 聚合 API 源
 - `lx/` - 洛雪官方源
 - `qdy/` - 全豆要聚合音源
-- `sixyin/` - 六音源
 - `xinghai/` - 星海源
 - `yuningxi/` - lx-玉宁熙-Pro 音源
 - `CreateLatest.py` - 更新 latest.js 的脚本
@@ -47,7 +46,7 @@ python probe.py --svg status.svg # 额外把报告写成 SVG 图片
 
 ### 添加新版本
 
-1. 将新版本 JS 文件放入对应源目录（如 `sixyin/1.2.2.js`）；文件名取自该文件头部 `@version` 去掉前导 `v`，上游随包文件名不作依据（如上游 `星海音乐源 v2.3.17.js` 的 `@version` 为 `v3.2.17`，入库名为 `3.2.17.js`）
+1. 将新版本 JS 文件放入对应源目录（如 `xinghai/3.2.22.js`）；文件名取自该文件头部 `@version` 去掉前导 `v`，上游随包文件名不作依据（如上游 `星海音乐源 v2.3.17.js` 的 `@version` 为 `v3.2.17`，入库名为 `3.2.17.js`）
 2. 编辑 `CreateLatest.py`，更新 `VERSIONS` 字典中的版本号
 3. 运行 `python CreateLatest.py`
 
@@ -72,11 +71,11 @@ python probe.py --svg status.svg # 额外把报告写成 SVG 图片
 示例：
 ```javascript
 /*!
- * @name 六音音源
- * @description v1.2.1
- * @version v1.2.1
- * @author 六音
- * @homepage www.sixyin.com
+ * @name 星海音乐源
+ * @description v3.2.22
+ * @version v3.2.22
+ * @author 万去了了 / 科学大魔王
+ * @homepage https://zddyr.top/
  * @netease MUSIC_U=;
  * @tencent ts_last=y.qq.com/n/ryqq/album;
  * @preserve
@@ -109,7 +108,7 @@ python probe.py --svg status.svg # 额外把报告写成 SVG 图片
 
 示例：`feat: 新增星澜音源`、`fix: 修复 flower/grass 探测失真`、`docs: 更新 README 数据来源`、`chore: 更新 xinghai 到 v3.2.18`、`ci: 调整健康检查工作流`
 
-反例：`Add xinglan source`、`[sixyin] 更新到 v1.2.1`、`feat 新增音源`、`feat：新增音源`
+反例：`Add xinglan source`、`[xinglan] 更新到 v4.0.2`、`feat 新增音源`、`feat：新增音源`
 
 ## 注意事项
 

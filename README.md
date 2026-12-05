@@ -105,17 +105,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js
 ```
 
-<a id="ikun"></a>
-### ikun
-
-```
-https://raw.githubusercontent.com/pdone/lx-music-source/main/ikun/latest.js
-```
-
-```
-https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/ikun/latest.js
-```
-
 <a id="jiexiang"></a>
 ### JieXiang
 
@@ -158,17 +147,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/qingliang/latest.js
 
 ```
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qingliang/latest.js
-```
-
-<a id="sixyin"></a>
-### SixYin
-
-```
-https://raw.githubusercontent.com/pdone/lx-music-source/main/sixyin/latest.js
-```
-
-```
-https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/sixyin/latest.js
 ```
 
 <a id="suyin"></a>

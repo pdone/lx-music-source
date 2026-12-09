@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="380" height="494" viewBox="0 0 380 494" role="img" aria-labelledby="health-title health-desc">
   <title id="health-title">音源可用性</title>
-  <desc id="health-desc">共 16 个音源的状态检测结果，状态更新于 2026-12-05 17:21（北京时间）</desc>
+  <desc id="health-desc">共 16 个音源的状态检测结果，状态更新于 2026-12-10 01:09（北京时间）</desc>
 <style>
   :root{color-scheme:light dark}
   .bg{fill:#ffffff}
@@ -54,24 +54,24 @@
   <text class="fg cell" x="24" y="297">suyin</text>
   <circle class="dot ok" cx="228" cy="293" r="5"/>
   <text class="fg cell" x="244" y="297">可用</text>
-  <text class="fg cell" x="24" y="323">xinghai</text>
+  <text class="fg cell" x="24" y="323">xinglan</text>
   <circle class="dot ok" cx="228" cy="319" r="5"/>
   <text class="fg cell" x="244" y="323">可用</text>
-  <text class="fg cell" x="24" y="349">xinglan</text>
-  <circle class="dot ok" cx="228" cy="345" r="5"/>
-  <text class="fg cell" x="244" y="349">可用</text>
-  <text class="fg cell" x="24" y="375">flower</text>
+  <text class="fg cell" x="24" y="349">flower</text>
+  <circle class="dot warn" cx="228" cy="345" r="5"/>
+  <text class="fg cell" x="244" y="349">异常</text>
+  <text class="fg cell" x="24" y="375">grass</text>
   <circle class="dot warn" cx="228" cy="371" r="5"/>
   <text class="fg cell" x="244" y="375">异常</text>
-  <text class="fg cell" x="24" y="401">grass</text>
+  <text class="fg cell" x="24" y="401">huibq</text>
   <circle class="dot warn" cx="228" cy="397" r="5"/>
   <text class="fg cell" x="244" y="401">异常</text>
-  <text class="fg cell" x="24" y="427">huibq</text>
+  <text class="fg cell" x="24" y="427">juhe</text>
   <circle class="dot warn" cx="228" cy="423" r="5"/>
   <text class="fg cell" x="244" y="427">异常</text>
-  <text class="fg cell" x="24" y="453">juhe</text>
+  <text class="fg cell" x="24" y="453">xinghai</text>
   <circle class="dot warn" cx="228" cy="449" r="5"/>
   <text class="fg cell" x="244" y="453">异常</text>
   <line class="rule" x1="24" y1="462" x2="356" y2="462"/>
-  <text class="muted foot" x="24" y="482">状态更新于 2026-12-05 17:21（北京时间）</text>
+  <text class="muted foot" x="24" y="482">状态更新于 2026-12-10 01:09（北京时间）</text>
 </svg>

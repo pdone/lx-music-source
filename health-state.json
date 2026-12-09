@@ -53,7 +53,7 @@
     "api.bileizhen.top": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_status": "异常"
+      "last_status": "可用"
     },
     "api.bugpk.com": {
       "consecutive_failures": 0,
@@ -151,14 +151,14 @@
       "last_status": "可用"
     },
     "api.yutangxiaowu.cn": {
-      "consecutive_failures": 0,
-      "last_error": null,
-      "last_status": "可用"
-    },
-    "c.wwwweb.top": {
       "consecutive_failures": 1,
       "last_error": "timeout",
       "last_status": "异常"
+    },
+    "c.wwwweb.top": {
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_status": "可用"
     },
     "cp.chksz.top": {
       "consecutive_failures": 0,
@@ -166,9 +166,9 @@
       "last_status": "可用"
     },
     "cyapi.top": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
-      "last_status": "异常"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_status": "可用"
     },
     "ffapi.cn": {
       "consecutive_failures": 0,
@@ -176,13 +176,13 @@
       "last_status": "可用"
     },
     "gc.kxwa.top": {
-      "consecutive_failures": 0,
-      "last_error": null,
-      "last_status": "可用"
+      "consecutive_failures": 1,
+      "last_error": "timeout",
+      "last_status": "异常"
     },
     "lxmusicapi.onrender.com": {
-      "consecutive_failures": 0,
-      "last_error": null,
+      "consecutive_failures": 1,
+      "last_error": "timeout",
       "last_status": "异常"
     },
     "m-api.ceseet.me": {
@@ -216,8 +216,8 @@
       "last_status": "异常"
     },
     "music.lzmhhh.com": {
-      "consecutive_failures": 0,
-      "last_error": null,
+      "consecutive_failures": 1,
+      "last_error": "timeout",
       "last_status": "异常"
     },
     "music.nxinxz.com": {
@@ -241,9 +241,9 @@
       "last_status": "可用"
     },
     "oiapi.net": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
-      "last_status": "异常"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_status": "可用"
     },
     "proxy.qishui.vsaa.cn": {
       "consecutive_failures": 2,
@@ -251,14 +251,14 @@
       "last_status": "失效"
     },
     "qt.haitangw.net": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
+      "consecutive_failures": 0,
+      "last_error": null,
       "last_status": "异常"
     },
     "source.shiqianjiang.cn": {
-      "consecutive_failures": 1,
+      "consecutive_failures": 2,
       "last_error": "timeout",
-      "last_status": "异常"
+      "last_status": "失效"
     },
     "tang.api.s01s.cn": {
       "consecutive_failures": 0,
@@ -276,24 +276,24 @@
       "last_status": "可用"
     },
     "yy.zddyr.top": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
-      "last_status": "异常"
+      "consecutive_failures": 2,
+      "last_error": "dns_nxdomain",
+      "last_status": "失效"
     },
     "yy1.zddyr.top": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
-      "last_status": "异常"
+      "consecutive_failures": 2,
+      "last_error": "dns_nxdomain",
+      "last_status": "失效"
     },
     "zddyr.top": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
-      "last_status": "异常"
+      "consecutive_failures": 2,
+      "last_error": "dns_nxdomain",
+      "last_status": "失效"
     },
     "zrcdy.dpdns.org": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
-      "last_status": "异常"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_status": "可用"
     }
   },
   "sources": {
@@ -311,8 +311,8 @@
     "qdy": "可用",
     "qingliang": "可用",
     "suyin": "可用",
-    "xinghai": "可用",
+    "xinghai": "异常",
     "xinglan": "可用"
   },
-  "updated_at": "2026-12-05 17:21"
+  "updated_at": "2026-12-10 01:09"
 }

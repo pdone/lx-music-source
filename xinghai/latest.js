@@ -1,12 +1,12 @@
 /*!
  * @name         星海音乐源
- * @description  GDAPI | 聚合 | ChKSz API | 全平台支持 24bit FLAC；QQ 音源部分时段不可用（会尽量维持）｜建议与反馈：https://yy1.zddyr.top/survey.php?k=192ee708d4721bc9077f8f1738296c1b
- * @version      v3.2.22
+ * @description  GDAPI | 聚合 | ChKSz API | 全平台支持 24bit FLAC；QQ 音源部分时段不可用（会尽量维持）｜建议与反馈：https://yy.kxwa.top/survey.php?k=192ee708d4721bc9077f8f1738296c1b
+ * @version      v3.2.23
  * @author       万去了了 / 科学大魔王
  * @homepage     https://zddyr.top/
  * @see          http://gc.kxwa.top/
- * @lastUpdate   2026-11-27
- * @update       提高使用稳定性；若还有问题可加 QQ 群 1137764231
+ * @lastUpdate   2026-12-07
+ * @update       旧域名已被注册局封禁（原因不详，暂未收到邮件通知），必须更新到本版才能继续使用；如仍失败请加 QQ 群 1137764231
  * @qqgroup      1137764231（星海音乐 & 科网技术交流群）
  * @license      仅供学习交流，请支持正版
  */
@@ -35,9 +35,9 @@ const LICENSE_CONFIG = {
 
 const URL_CONFIG = {
     domains: {
-        primary: 'yy1.zddyr.top',      // 一级：主 API
-        middle:  'zrcdy.dpdns.org',    // 二级：中间层（内部转发到主站 API）
-        backup:  'yy.zddyr.top',       // 三级：老域名兜底
+        primary: 'yy.kxwa.top',         // 主 API（旧域名被注册局封禁，统一走这个）
+        middle:  'yy.kxwa.top',         // 兼容字段：与主域名一致（不再使用旧域名）
+        backup:  'yy.kxwa.top',         // 备用：与主一致
         gdStudio: 'music-api.gdstudio.xyz',
         chkszNew: 'api.chksz.com'
     },
@@ -70,13 +70,13 @@ const buildUrl = (domainKey, pathKey, extraQuery = '') => {
 
 // 主域名在部分地区会被 DNS 污染/拦截：网络失败或 5xx 时自动切到备用域名重试一次。
 // 只作用于主 API 域名的请求，第三方接口（GD / ChkSz）不受影响。
-// 自有 API 域名三级回退：yy1 → zrcdy（中间层）→ yy
+// 自有 API 域名：统一走 yy.kxwa.top（旧域名已被注册局封禁，回退列表自动去重）
 // 触发条件：网络错误 / 无响应 / 5xx；第三方接口（GD / ChkSz）不参与。
-const API_HOSTS = [
+const API_HOSTS = Array.from(new Set([
     URL_CONFIG.domains.primary,
     URL_CONFIG.domains.middle,
     URL_CONFIG.domains.backup,
-];
+]));
 
 /** 按 URL 当前所在级别，生成「本级 + 后面所有兜底级别」的尝试序列 */
 const fallbackChain = (url) => {
@@ -100,7 +100,7 @@ const requestWithFallback = (url, options, callback) => {
     tryAt(0);
 };
 
-const SCRIPT_VERSION = 'v3.2.22';
+const SCRIPT_VERSION = 'v3.2.23';
 const SCRIPT_NAME = 'XingHaiMusicSource';
 const SOURCE_MAP = { tx: 'qq', mg: 'migu', kw: 'kw', kg: 'kg', qs: 'qs' };
 const PLATFORM_NAMES = { wy: '网易云音乐', tx: 'QQ音乐', kw: '酷我音乐', kg: '酷狗音乐', mg: '咪咕音乐', qs: '汽水音乐' };

@@ -23,7 +23,7 @@
     "88.lxmusic.xn--fiqs8s": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_status": "可用"
+      "last_status": "异常"
     },
     "97.64.37.235": {
       "consecutive_failures": 0,
@@ -93,12 +93,12 @@
     "api.music.lerd.dpdns.org": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_status": "异常"
+      "last_status": "可用"
     },
     "api.nki.pw": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_status": "异常"
+      "last_status": "可用"
     },
     "api.qishui.com": {
       "consecutive_failures": 0,
@@ -156,9 +156,9 @@
       "last_status": "可用"
     },
     "c.wwwweb.top": {
-      "consecutive_failures": 0,
-      "last_error": null,
-      "last_status": "可用"
+      "consecutive_failures": 1,
+      "last_error": "timeout",
+      "last_status": "异常"
     },
     "cp.chksz.top": {
       "consecutive_failures": 0,
@@ -181,9 +181,9 @@
       "last_status": "可用"
     },
     "lxmusicapi.onrender.com": {
-      "consecutive_failures": 2,
-      "last_error": "timeout",
-      "last_status": "失效"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_status": "异常"
     },
     "m-api.ceseet.me": {
       "consecutive_failures": 0,
@@ -236,9 +236,9 @@
       "last_status": "异常"
     },
     "ncm.kangqiovo.com": {
-      "consecutive_failures": 0,
-      "last_error": null,
-      "last_status": "可用"
+      "consecutive_failures": 1,
+      "last_error": "timeout",
+      "last_status": "异常"
     },
     "oiapi.net": {
       "consecutive_failures": 0,
@@ -261,9 +261,9 @@
       "last_status": "失效"
     },
     "tang.api.s01s.cn": {
-      "consecutive_failures": 1,
+      "consecutive_failures": 2,
       "last_error": "timeout",
-      "last_status": "异常"
+      "last_status": "失效"
     },
     "wyapi.toubiec.cn": {
       "consecutive_failures": 2,
@@ -304,15 +304,15 @@
     "grass": "异常",
     "helloworld": "可用",
     "huanyin": "可用",
-    "huibq": "失效",
+    "huibq": "异常",
     "hyw": "异常",
     "jiexiang": "可用",
-    "juhe": "异常",
+    "juhe": "可用",
     "qdy": "可用",
     "qingliang": "可用",
     "suyin": "可用",
     "xinghai": "可用",
     "xinglan": "可用"
   },
-  "updated_at": "2026-12-15 01:10"
+  "updated_at": "2026-12-19 01:07"
 }

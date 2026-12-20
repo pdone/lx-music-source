@@ -86,6 +86,16 @@ class NoiseAndTargetTests(unittest.TestCase):
             self.assertEqual(sources, [('live', ['api.live.example'])])
             self.assertEqual(targets, {'api.live.example': '/v1/items'})
 
+    def test_discover_sources_covers_repo_sources(self):
+        root = Path(probe.__file__).resolve().parent
+        sources, targets = probe.discover_sources(root)
+        expected = sorted(path.parent.name for path in root.glob('*/latest.js'))
+        self.assertEqual([name for name, _ in sources], expected)
+        by_name = dict(sources)
+        self.assertIn('doubao', by_name)
+        self.assertTrue(by_name['doubao'])
+        self.assertTrue(set(by_name['doubao']) <= set(targets))
+
 
 class ErrorClassificationTests(unittest.TestCase):
     def test_nxdomain(self):

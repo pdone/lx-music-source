@@ -17,6 +17,17 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/changqing/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/changqing/latest.js
 ```
 
+<a id="doubao"></a>
+### DouBao
+
+```
+https://raw.githubusercontent.com/pdone/lx-music-source/main/doubao/latest.js
+```
+
+```
+https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/doubao/latest.js
+```
+
 <a id="feichangdao"></a>
 ### FeiChangDao
 
@@ -224,6 +235,7 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/yuning
 - QingLiang（轻量音源（四平台多源并行）by 本地定制）
 - SuYin（溯音音源 by 竹佀）
 - XingLan（星澜聚合音源 by 星澜团队）
+- DouBao（豆包定制聚合音源 by 豆包定制，lxmusic.app 收录）
 
 ## 项目地址
 - [lx-music-desktop](https://github.com/lyswhut/lx-music-desktop) - 洛雪音乐桌面版（Windows / macOS / Linux）

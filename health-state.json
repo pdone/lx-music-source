@@ -3,7 +3,7 @@
     "103.79.184.97": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_status": "异常"
+      "last_status": "可用"
     },
     "106.55.0.102": {
       "consecutive_failures": 0,
@@ -36,9 +36,9 @@
       "last_status": "可用"
     },
     "animemusic.bzxhkj.com": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
-      "last_status": "异常"
+      "consecutive_failures": 2,
+      "last_error": "dns_nxdomain",
+      "last_status": "失效"
     },
     "api-v2.yuafeng.cn": {
       "consecutive_failures": 0,
@@ -88,7 +88,7 @@
     "api.music.lerd.dpdns.org": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_status": "可用"
+      "last_status": "异常"
     },
     "api.qishui.com": {
       "consecutive_failures": 0,
@@ -131,9 +131,9 @@
       "last_status": "可用"
     },
     "c.wwwweb.top": {
-      "consecutive_failures": 2,
-      "last_error": "timeout",
-      "last_status": "失效"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_status": "可用"
     },
     "cp.chksz.top": {
       "consecutive_failures": 0,
@@ -151,9 +151,9 @@
       "last_status": "可用"
     },
     "gc.kxwa.top": {
-      "consecutive_failures": 2,
-      "last_error": "other",
-      "last_status": "失效"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_status": "可用"
     },
     "lxmusicapi.onrender.com": {
       "consecutive_failures": 2,
@@ -166,8 +166,8 @@
       "last_status": "可用"
     },
     "mcp.nianxinxz.com": {
-      "consecutive_failures": 1,
-      "last_error": "timeout",
+      "consecutive_failures": 0,
+      "last_error": null,
       "last_status": "异常"
     },
     "metings.qjqq.cn": {
@@ -222,7 +222,7 @@
     },
     "proxy.qishui.vsaa.cn": {
       "consecutive_failures": 2,
-      "last_error": "refused",
+      "last_error": "timeout",
       "last_status": "失效"
     },
     "qt.haitangw.net": {
@@ -231,9 +231,9 @@
       "last_status": "异常"
     },
     "source.shiqianjiang.cn": {
-      "consecutive_failures": 2,
-      "last_error": "timeout",
-      "last_status": "失效"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_status": "可用"
     },
     "tang.api.s01s.cn": {
       "consecutive_failures": 2,
@@ -283,12 +283,12 @@
     "huibq": "失效",
     "hyw": "可用",
     "jiexiang": "可用",
-    "juhe": "可用",
+    "juhe": "异常",
     "qdy": "可用",
     "qingliang": "可用",
     "suyin": "可用",
     "xinghai": "可用",
     "xinglan": "可用"
   },
-  "updated_at": "2026-12-20 10:27"
+  "updated_at": "2026-12-22 01:07"
 }

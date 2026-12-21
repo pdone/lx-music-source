@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>洛雪音乐源 · LX Music Source</title>
+<meta name="description" content="洛雪音乐源目录：持续维护的洛雪音乐自定义音源集合，每日自动检测，提供原始与加速导入链接。">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var storedTheme = null;
+  try { storedTheme = localStorage.getItem('lx-theme-d1'); } catch (e) {}
+  var prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var theme = p.get('theme') || storedTheme || (prefersDark ? 'dark' : 'light');
+  if (theme !== 'light' && theme !== 'dark') theme = prefersDark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  var storedLang = null;
+  try { storedLang = localStorage.getItem('lx-lang-pref'); } catch (e) {}
+  var browserLang = (navigator.languages && navigator.languages[0]) || navigator.language || 'zh-CN';
+  var autoLang = /^zh/i.test(browserLang) ? 'zh' : 'en';
+  var lang = p.get('lang') || storedLang || autoLang;
+  if (lang !== 'zh' && lang !== 'en') lang = autoLang;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+})();
+</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --bg: #0a0b0a;
+  --bg-2: #0f110f;
+  --panel: #111310;
+  --ink: #edeae0;
+  --muted: #8e9188;
+  --line: rgba(237, 234, 224, 0.14);
+  --line-strong: rgba(237, 234, 224, 0.3);
+  --accent: #c8f169;
+  --accent-ink: #0a0b0a;
+  --ok: #8ce99a;
+  --warn: #f2c14e;
+  --dead: #ff6b5e;
+  --na: #8b90a0;
+  --font-display: "Archivo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "Archivo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --radius: 4px;
+}
+html[data-theme="light"] {
+  --bg: #f2f0ea;
+  --bg-2: #eae7df;
+  --panel: #faf9f5;
+  --ink: #111310;
+  --muted: #5e6258;
+  --line: rgba(17, 19, 16, 0.14);
+  --line-strong: rgba(17, 19, 16, 0.32);
+  --accent: #3e6b1e;
+  --accent-ink: #f7f5ee;
+  --ok: #1f7a3d;
+  --warn: #9a6700;
+  --dead: #c0392b;
+  --na: #6b6f80;
+}
+html { scroll-behavior: smooth; }
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  opacity: 0.26;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 72%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 72%);
+}
+main, header, footer { position: relative; z-index: 1; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { width: min(1320px, calc(100% - 64px)); margin-inline: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 100;
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: var(--radius);
+  text-decoration: none; font-size: 14px;
+}
+.skip:focus { top: 12px; }
+
+/* header */
+.site-head {
+  position: sticky; top: 0; z-index: 40;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.head-in { display: flex; align-items: center; gap: 28px; height: 68px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.01em; }
+.brand-mark { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; width: 18px; }
+.brand-mark i { display: block; width: 4px; background: var(--ink); height: 60%; }
+.brand-mark i:nth-child(2) { height: 100%; background: var(--accent); }
+.brand-mark i:nth-child(3) { height: 38%; }
+.nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; font-size: 14px; color: var(--muted); border-radius: var(--radius); transition: color 0.2s, background 0.2s; }
+.nav a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.nav a.sponsor-link { color: var(--accent); }
+.nav a.sponsor-link:hover { color: var(--accent); }
+.head-ctrls { display: flex; align-items: center; gap: 10px; }
+.lang { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); height: 44px; }
+.lang button { border: 0; background: transparent; min-width: 38px; height: 36px; border-radius: 2px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.lang button.active { background: var(--ink); color: var(--bg); }
+.lang span { color: var(--muted); font-size: 12px; }
+.icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); background: transparent; transition: border-color 0.2s, background 0.2s; }
+.icon-btn:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ico-sun { display: none; }
+html[data-theme="dark"] .ico-sun { display: block; }
+html[data-theme="dark"] .ico-moon { display: none; }
+
+/* hero */
+.hero { padding: 92px 0 56px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.55fr); gap: 56px; align-items: end; }
+.hero-kicker { display: inline-flex; align-items: flex-start; gap: 10px; font-family: var(--font-mono); font-size: 14px; color: var(--muted); margin-bottom: 26px; }
+.hero-kicker .pulse { margin-top: 6px; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent); }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 8.2vw, 116px); line-height: 0.98; letter-spacing: -0.015em; text-wrap: balance; }
+.hero-lead { margin-top: 28px; font-size: 18px; line-height: 1.8; color: var(--muted); max-width: 33em; text-wrap: pretty; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: var(--radius); text-decoration: none; font-size: 15px; font-weight: 600; border: 1px solid transparent; transition: transform 0.15s, background 0.2s, border-color 0.2s, color 0.2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-primary:hover { background: var(--accent); color: var(--accent-ink); }
+html[data-theme="light"] .btn-primary:hover { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { border-color: var(--line-strong); color: var(--ink); }
+.btn-ghost:hover { border-color: var(--ink); }
+.telemetry { border: 1px solid var(--line); background: var(--panel); padding: 24px; border-radius: var(--radius); }
+.tele-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.tele-head .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: blink 2.4s ease-in-out infinite; }
+.tele-main { display: flex; align-items: baseline; gap: 8px; margin-top: 20px; font-family: var(--font-display); }
+.tele-num { font-size: 68px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tele-den { font-size: 20px; color: var(--muted); font-family: var(--font-mono); }
+.tele-cap { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.tele-list { margin-top: 22px; border-top: 1px solid var(--line); }
+.tele-list div { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.tele-list dt { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.tele-list dd { margin: 0; font-family: var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--na); flex: none; }
+.dot.ok { background: var(--ok); }
+.dot.warn { background: var(--warn); }
+.dot.dead { background: var(--dead); }
+.dot.na { background: var(--na); }
+.tele-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; color: var(--ink); font-size: 13px; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.tele-link:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+/* signal map */
+.signal { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 55%, transparent); padding: 26px 0 22px; }
+.signal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.mono-label { font-family: var(--font-mono); font-size: 13px; font-weight: 500; letter-spacing: 0.02em; }
+.signal-note { font-size: 14px; color: var(--muted); }
+.signal-scroll { overflow-x: auto; margin-top: 22px; padding-bottom: 4px; scrollbar-width: thin; }
+.signal-map { display: flex; align-items: flex-end; gap: 8px; min-width: 780px; }
+.signal { border: 0; background: transparent; padding: 0; flex: 1; min-width: 34px; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: opacity 0.25s; }
+.section-line + .signal { border-top: 0; }
+.signal-track { width: 100%; height: 180px; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--line-strong); }
+.signal-bar { display: block; width: min(100%, 22px); min-width: 6px; border-radius: 2px 2px 0 0; background: var(--ok); transform-origin: bottom; animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 22ms); }
+.signal.status-ok .signal-bar { height: 100%; background: var(--ok); }
+.signal.status-warn .signal-bar { height: 46%; background: var(--warn); }
+.signal.status-dead .signal-bar { height: 12%; background: var(--dead); }
+.signal.status-na .signal-bar { height: 30%; background: repeating-linear-gradient(135deg, var(--na) 0 3px, transparent 3px 7px); border: 1px solid var(--na); border-bottom: 0; }
+.signal-id { font-family: var(--font-mono); font-size: 12px; line-height: 1; color: var(--muted); writing-mode: vertical-rl; transform: rotate(180deg); height: 92px; white-space: nowrap; transition: color 0.2s; }
+.signal:hover .signal-bar, .signal:focus-visible .signal-bar { filter: brightness(1.18); }
+.signal:hover .signal-id, .signal:focus-visible .signal-id { color: var(--ink); }
+.signal.is-dim { opacity: 0.22; }
+.signal-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+.signal-legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* sections */
+.section { padding: 96px 0; }
+.section-line { border-top: 1px solid var(--line); }
+.sec-kicker { font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-bottom: 14px; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 4vw, 52px); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+.sec-desc { margin-top: 14px; max-width: 40em; color: var(--muted); font-size: 16px; line-height: 1.8; }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.search-box { position: relative; width: min(320px, 100%); }
+.search-box svg { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); stroke: var(--muted); fill: none; stroke-width: 1.6; pointer-events: none; }
+.search-box input { width: 100%; height: 48px; padding: 0 14px 0 40px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: inherit; font-size: 14px; }
+.search-box input::placeholder { color: var(--muted); }
+.search-box input:focus { border-color: var(--accent); outline: none; }
+.catalog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 30px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.selects { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+.select-field { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.select-wrap { position: relative; display: inline-flex; }
+.select-wrap::after { content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border-right: 1px solid var(--muted); border-bottom: 1px solid var(--muted); transform: rotate(45deg); pointer-events: none; }
+.select-wrap select { appearance: none; -webkit-appearance: none; height: 44px; padding: 0 34px 0 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; transition: border-color 0.2s; }
+.select-wrap select:hover { border-color: var(--line-strong); }
+.select-wrap select:focus { border-color: var(--accent); outline: none; }
+.select-wrap select option { background: var(--panel); color: var(--ink); }
+.filter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); background: transparent; font-size: 14px; color: var(--muted); transition: border-color 0.2s, color 0.2s, background 0.2s; }
+.filter .cnt { font-family: var(--font-mono); font-size: 12px; }
+.filter:hover { border-color: var(--line-strong); color: var(--ink); }
+.filter.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.source-list { margin-top: 18px; border-top: 1px solid var(--line-strong); }
+.src-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); transition: background 0.2s; }
+.src-row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.src-row.flash { animation: flashRow 1.4s ease-out; }
+.src-idx { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.src-main { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap; }
+.src-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.src-name { font-size: 19px; font-weight: 600; line-height: 1.35; }
+.src-dir { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.src-meta { display: flex; justify-content: flex-end; gap: 14px; flex-wrap: nowrap; white-space: nowrap; margin-top: 0; margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.status-indicator { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: none; border-radius: 50%; }
+.status-indicator i { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--na); transition: transform 0.15s; }
+.status-indicator.ok i { background: var(--ok); }
+.status-indicator.warn i { background: var(--warn); }
+.status-indicator.dead i { background: var(--dead); }
+.status-indicator.na i { background: var(--na); }
+.status-indicator:hover i, .status-indicator:focus i { transform: scale(1.3); }
+.status-indicator::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 9px); transform: translate(-50%, 4px); padding: 7px 10px; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-family: var(--font-body); font-size: 12px; line-height: 1; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s; z-index: 6; }
+.status-indicator::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 3px); width: 7px; height: 7px; background: var(--ink); transform: translateX(-50%) rotate(45deg); opacity: 0; transition: opacity 0.15s; z-index: 5; }
+.status-indicator:hover::after, .status-indicator:focus::after { opacity: 1; transform: translate(-50%, 0); }
+.status-indicator:hover::before, .status-indicator:focus::before { opacity: 1; }
+.src-actions { display: flex; align-items: center; gap: 10px; }
+.copy-lead { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.copy-group { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.btn-copy { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 13px; border: 0; background: transparent; font-size: 13px; color: var(--ink); white-space: nowrap; transition: background 0.2s, color 0.2s; }
+.btn-copy + .btn-copy { border-left: 1px solid var(--line); }
+.btn-copy:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.btn-copy.copied { background: var(--accent); color: var(--accent-ink); }
+.btn-mini { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: var(--radius); background: transparent; font-size: 13px; color: var(--ink); white-space: nowrap; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+.btn-mini.copied { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.result-count { margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.empty { margin-top: 28px; padding: 40px 0; text-align: center; color: var(--muted); border-bottom: 1px solid var(--line); }
+
+/* status */
+.status-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 72px; align-items: start; }
+.status-copy p { margin-top: 18px; color: var(--muted); font-size: 16px; line-height: 1.85; max-width: 34em; }
+.status-copy .text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 12px; font-size: 14px; color: var(--ink); text-underline-offset: 4px; }
+.status-copy .text-link:hover { color: var(--accent); }
+.readout { border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); padding: 26px; }
+.readout-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.ratio-bar { display: flex; gap: 2px; height: 18px; margin-top: 18px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.ratio-bar .seg { display: block; min-width: 6px; }
+.seg.ok { background: var(--ok); }
+.seg.warn { background: var(--warn); }
+.seg.dead { background: var(--dead); }
+.seg.na { background: var(--na); }
+.readout-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
+.readout-grid > div { border-top: 1px solid var(--line); padding-top: 14px; }
+.r-num { display: block; font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.r-label { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.issue-wrap { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 18px; }
+.mono.small { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.issue-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.issue-item { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; font-size: 14px; transition: border-color 0.2s; }
+.issue-item:hover { border-color: var(--line-strong); }
+.issue-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--na); }
+.issue-dot.warn { background: var(--warn); }
+.issue-dot.dead { background: var(--dead); }
+.issue-dot.na { background: var(--na); }
+.issue-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.issue-state { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+/* import */
+.import-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 72px; align-items: start; }
+.import-intro p { margin-top: 18px; color: var(--muted); font-size: 16px; line-height: 1.85; max-width: 32em; }
+.steps { margin-top: 34px; border-top: 1px solid var(--line-strong); }
+.step { display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.step-num { font-family: var(--font-mono); font-size: 13px; color: var(--accent); padding-top: 3px; }
+.step h3 { font-size: 17px; font-weight: 600; }
+.step p { margin-top: 4px; font-size: 14px; line-height: 1.75; color: var(--muted); }
+.import-panel { border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); padding: 26px; }
+.panel-label { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.code-box { margin-top: 14px; border: 1px solid var(--line); background: var(--bg-2); border-radius: var(--radius); overflow: hidden; }
+.code-line { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+.code-line:last-child { border-bottom: 0; }
+.code-line .tag { font-family: var(--font-mono); font-size: 11px; color: var(--accent); display: block; margin-bottom: 2px; }
+.code-line code { display: block; font-family: var(--font-mono); font-size: 14px; color: var(--ink); word-break: break-all; line-height: 1.55; }
+.mirror-list { margin-top: 24px; }
+.mirror-list p { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.75; }
+.mirror-list ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.mirror-list li { font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--line); padding: 8px 10px; border-radius: 2px; }
+.mirror-list li.active { border-color: var(--accent); color: var(--accent); }
+
+/* credits */
+.credits-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 38px; }
+.credits-col h3 { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--muted); padding-bottom: 12px; border-bottom: 1px solid var(--line-strong); }
+.credit-list { margin-top: 14px; columns: 2; column-gap: 32px; }
+@media (min-width: 1100px) { .credits-col:first-child .credit-list { columns: 3; } }
+.credit-list li { break-inside: avoid; padding: 6px 0; font-size: 14px; color: var(--muted); }
+.credit-list a { text-decoration: none; color: var(--ink); }
+.credit-list a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.doc-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.doc-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.doc-links a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.disclaimer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.foot { border-top: 1px solid var(--line); padding: 30px 0; }
+.foot-in { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.foot-note { font-size: 13px; color: var(--muted); }
+.foot-links { display: flex; gap: 4px; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 13px; color: var(--muted); text-decoration: none; border-radius: var(--radius); }
+.foot-links a:hover { color: var(--ink); }
+.foot-links a.sponsor-link { color: var(--accent); }
+.foot-links a.sponsor-link:hover { color: var(--accent); }
+
+.toast { position: fixed; left: 50%; bottom: 28px; z-index: 100; transform: translate(-50%, 14px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: var(--radius); font-size: 14px; transition: opacity 0.2s, transform 0.2s; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes flashRow { 0% { background: color-mix(in srgb, var(--accent) 26%, transparent); } 100% { background: transparent; } }
+
+@media (max-width: 1080px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 40px; align-items: start; }
+  .telemetry { max-width: 520px; }
+  .status-grid, .import-grid { grid-template-columns: 1fr; gap: 40px; }
+  .credits-cols { gap: 36px; }
+}
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 36px); }
+  .nav { display: none; }
+  .head-in { height: 60px; gap: 12px; }
+  .head-ctrls { margin-left: auto; }
+  .hero { padding: 56px 0 40px; }
+  .hero-lead { font-size: 16px; }
+  .section { padding: 68px 0; }
+  .signal-track { height: 140px; }
+  .signal-map { min-width: 700px; }
+  .src-row { grid-template-columns: 28px minmax(0, 1fr); gap: 10px 12px; padding: 16px 0; }
+  .src-idx { grid-column: 1; grid-row: 1; padding-top: 2px; }
+  .src-main { grid-column: 2; grid-row: 1; }
+  .src-actions { grid-column: 2; grid-row: 2; }
+  .copy-group { flex: 1; max-width: 320px; }
+  .btn-copy { flex: 1; padding: 0 10px; font-size: 12px; }
+  .catalog-toolbar { align-items: stretch; }
+  .selects { width: 100%; gap: 12px; }
+  .select-field { flex: 1 1 150px; }
+  .select-wrap { flex: 1; min-width: 0; }
+  .select-wrap select { width: 100%; }
+  .readout-grid { grid-template-columns: repeat(2, 1fr); }
+  .issue-list { grid-template-columns: 1fr; }
+  .credits-cols { grid-template-columns: 1fr; }
+  .credit-list { columns: 1; }
+  .code-line { grid-template-columns: 1fr; }
+  .readout, .import-panel, .telemetry { padding: 20px; }
+  .hero-actions .btn { flex: 1; }
+}
+@media (max-width: 460px) {
+  .brand span.brand-text { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .src-row { grid-template-columns: 24px minmax(0, 1fr); }
+  .src-actions { grid-column: 1 / -1; grid-row: 2; }
+  .copy-group { max-width: none; }
+  .select-field { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<a class="skip" href="#sources" data-zh="跳到音源目录" data-en="Skip to source index"></a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-text" data-zh="洛雪音乐源" data-en="LX Music Source"></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#sources" data-zh="音源" data-en="Sources"></a>
+      <a href="#status" data-zh="状态" data-en="Status"></a>
+      <a href="#import" data-zh="接入" data-en="Import"></a>
+      <a href="#credits" data-zh="来源" data-en="Credits"></a>
+      <a class="sponsor-link" href="https://awaw.cc/sponsor" target="_blank" rel="noopener" data-zh="赞助" data-en="Sponsor"></a>
+    </nav>
+    <div class="head-ctrls">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="zh" aria-pressed="true">中</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换明暗模式">
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span class="pulse" aria-hidden="true"></span><span id="heroSnapshotText"></span></div>
+        <h1 id="heroTitle" data-zh="洛雪音乐源" data-en="LX Music Source"></h1>
+        <p class="hero-lead" data-zh="18 个洛雪音乐自定义音源，集中在一个目录里。每个音源提供原始与加速两条导入链接，状态每天自动检测。" data-en="18 custom sources for LX Music in one maintained index. Every entry ships with a direct link and a mirror, with automatic health checks every day."></p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#sources" data-zh="浏览全部音源" data-en="Browse all sources"></a>
+          <a class="btn btn-ghost" href="https://github.com/pdone/lx-music-source" target="_blank" rel="noopener" data-zh="GitHub 仓库" data-en="GitHub repo"></a>
+        </div>
+      </div>
+      <aside class="telemetry" aria-label="检测快照">
+        <div class="tele-head">
+          <span data-zh="状态快照 / 北京时间" data-en="Snapshot / UTC+8"></span>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <div class="tele-main">
+          <span class="tele-num" data-stat="ok">14</span>
+          <span class="tele-den">/ <span data-stat="checked">17</span></span>
+        </div>
+        <p class="tele-cap" data-zh="自动检测链路当前可用" data-en="monitored sources currently available"></p>
+        <dl class="tele-list">
+          <div><dt><i class="dot ok"></i><span data-zh="可用" data-en="Available"></span></dt><dd data-stat="ok">14</dd></div>
+          <div><dt><i class="dot warn"></i><span data-zh="异常" data-en="Degraded"></span></dt><dd data-stat="warn">2</dd></div>
+          <div><dt><i class="dot dead"></i><span data-zh="失效" data-en="Down"></span></dt><dd data-stat="dead">1</dd></div>
+          <div><dt><i class="dot na"></i><span data-zh="未检测" data-en="Unchecked"></span></dt><dd data-stat="na">1</dd></div>
+        </dl>
+        <a class="tele-link" href="https://raw.githubusercontent.com/pdone/lx-music-source/health-status/status.svg" target="_blank" rel="noopener">
+          <span data-zh="查看完整检测报告" data-en="View the full report"></span>
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="signal" aria-labelledby="signalHeading">
+    <div class="wrap">
+      <div class="signal-top">
+        <h2 id="signalHeading" class="mono-label" data-zh="信号图 / 18 个音源" data-en="Signal map / 18 sources"></h2>
+        <p class="signal-note" data-zh="柱高对应检测状态，点击定位到目录条目。" data-en="Bar height reflects check status. Click to jump to its entry."></p>
+      </div>
+      <div class="signal-scroll">
+        <div class="signal-map" id="signalMap" role="group" aria-label="音源状态信号图"></div>
+      </div>
+      <div class="signal-legend" aria-hidden="true">
+        <span><i class="dot ok"></i><span data-zh="可用" data-en="Available"></span></span>
+        <span><i class="dot warn"></i><span data-zh="异常" data-en="Degraded"></span></span>
+        <span><i class="dot dead"></i><span data-zh="失效" data-en="Down"></span></span>
+        <span><i class="dot na"></i><span data-zh="未检测" data-en="Unchecked"></span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sources" aria-labelledby="sourcesHeading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">01</div>
+          <h2 id="sourcesHeading" data-zh="音源目录" data-en="Source index"></h2>
+          <p class="sec-desc" data-zh="全部 18 个音源，可按名称或可用性排序。复制任意一条链接，在洛雪音乐的自定义源管理中在线导入。" data-en="All 18 sources, sortable by name or availability. Copy either link and import it via custom source management in LX Music."></p>
+        </div>
+        <div class="search-box">
+          <label class="sr-only" for="search" data-zh="搜索音源" data-en="Search sources"></label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <input id="search" type="search" autocomplete="off" data-ph-zh="搜索名称、目录或作者" data-ph-en="Search name, ID or author">
+        </div>
+      </div>
+      <div class="catalog-toolbar">
+        <div class="filters" role="group" aria-label="筛选音源">
+          <button type="button" class="filter active" data-filter="all"><span data-zh="全部" data-en="All"></span><span class="cnt" data-filter-count="all">18</span></button>
+          <button type="button" class="filter" data-filter="ok"><span data-zh="可用" data-en="Available"></span><span class="cnt" data-filter-count="ok">14</span></button>
+          <button type="button" class="filter" data-filter="issue"><span data-zh="异常" data-en="Issues"></span><span class="cnt" data-filter-count="issue">3</span></button>
+          <button type="button" class="filter" data-filter="na"><span data-zh="未检测" data-en="Unchecked"></span><span class="cnt" data-filter-count="na">1</span></button>
+        </div>
+        <div class="selects">
+          <label class="select-field" for="sortSelect">
+            <span data-zh="排序" data-en="Sort"></span>
+            <span class="select-wrap">
+              <select id="sortSelect">
+                <option value="default" data-zh="默认排序" data-en="Default"></option>
+                <option value="name" data-zh="按名称" data-en="By name"></option>
+                <option value="availability" data-zh="按可用性" data-en="By availability"></option>
+              </select>
+            </span>
+          </label>
+          <label class="select-field" for="mirrorSelect">
+            <span data-zh="加速站点" data-en="Mirror"></span>
+            <span class="select-wrap">
+              <select id="mirrorSelect"></select>
+            </span>
+          </label>
+        </div>
+      </div>
+      <div class="source-list" id="sourceList"></div>
+      <p class="empty" id="emptyState" hidden data-zh="没有匹配的音源，换个关键词试试。" data-en="No sources match. Try another keyword."></p>
+      <p class="result-count" id="resultCount"></p>
+    </div>
+  </section>
+
+  <section class="section section-line" id="status" aria-labelledby="statusHeading">
+    <div class="wrap status-grid">
+      <div class="status-copy">
+        <div class="sec-kicker">02</div>
+        <h2 id="statusHeading" data-zh="可用性" data-en="Availability"></h2>
+        <p data-zh="每日 01:00（北京时间）自动检测一次，仅在状态变化时更新报告与图片。域名不存在直接判失效，其余失败沿用连续两轮滞后判定。" data-en="Health checks run daily at 01:00 (UTC+8) and only publish when state changes. Missing domains fail immediately; other failures need two consecutive misses."></p>
+        <p data-zh="玉宁熙-Pro 的上游链路无法静态提取，暂未纳入自动检测，因此状态显示为未检测。" data-en="YuNingXi Pro's upstream cannot be extracted statically, so it stays outside the automated check and is shown as unchecked."></p>
+        <a class="text-link" href="https://raw.githubusercontent.com/pdone/lx-music-source/health-status/status.svg" target="_blank" rel="noopener">
+          <span data-zh="打开 health-status 报告图" data-en="Open the health-status report"></span>
+        </a>
+      </div>
+      <div class="readout">
+        <div class="readout-head">
+          <span id="readoutSnapshotText"></span>
+          <span>17 TRACKED / 18 TOTAL</span>
+        </div>
+        <div class="ratio-bar" id="ratioBar" role="img" aria-label="可用 14，异常 2，失效 1，未检测 1"></div>
+        <div class="readout-grid">
+          <div><span class="r-num" data-stat="ok">14</span><span class="r-label"><i class="dot ok"></i><span data-zh="可用" data-en="Available"></span></span></div>
+          <div><span class="r-num" data-stat="warn">2</span><span class="r-label"><i class="dot warn"></i><span data-zh="异常" data-en="Degraded"></span></span></div>
+          <div><span class="r-num" data-stat="dead">1</span><span class="r-label"><i class="dot dead"></i><span data-zh="失效" data-en="Down"></span></span></div>
+          <div><span class="r-num" data-stat="na">1</span><span class="r-label"><i class="dot na"></i><span data-zh="未检测" data-en="Unchecked"></span></span></div>
+        </div>
+        <div class="issue-wrap">
+          <div class="mono small" data-zh="需要留意" data-en="Needs attention"></div>
+          <div class="issue-list" id="issueList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-line" id="import" aria-labelledby="importHeading">
+    <div class="wrap import-grid">
+      <div class="import-intro">
+        <div class="sec-kicker">03</div>
+        <h2 id="importHeading" data-zh="接入" data-en="Import"></h2>
+        <p data-zh="每个音源都有两条链接：GitHub 原始链接，以及可切换加速站点的加速链接。复制链接后，按下方步骤导入即可。" data-en="Every source has two links: a GitHub raw link and a mirror link that follows your selected mirror site. Copy a link, then follow the steps below."></p>
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">01</span>
+            <div>
+              <h3 data-zh="复制链接" data-en="Copy a link"></h3>
+              <p data-zh="在上方目录里选择音源，复制原始链接或加速链接。" data-en="Pick a source above and copy its raw link or mirror link."></p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <div>
+              <h3 data-zh="在线导入" data-en="Online import"></h3>
+              <p data-zh="PC 端依次进入「基本设置 → 自定义源管理 → 在线导入」，粘贴刚刚复制的链接。" data-en="On desktop, open Settings → Custom source management → Online import, then paste the copied link."></p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <div>
+              <h3 data-zh="切换加速站点" data-en="Switch mirrors"></h3>
+              <p data-zh="加速站点可在音源目录的「加速站点」下拉框中切换，选中结果会保存在浏览器里。" data-en="Switch mirror sites from the Mirror dropdown in the source index; the choice is saved in your browser."></p>
+            </div>
+          </div>
+        </div>
+        <div class="doc-links">
+          <span data-zh="洛雪官方文档" data-en="Official LX Music docs"></span>
+          <a href="https://lxmusic.toside.cn/desktop" target="_blank" rel="noopener" data-zh="桌面版" data-en="Desktop"></a>
+          <a href="https://lxmusic.toside.cn/mobile" target="_blank" rel="noopener" data-zh="移动版" data-en="Mobile"></a>
+          <a href="https://lxmusic.toside.cn/desktop/custom-source" target="_blank" rel="noopener" data-zh="自定义源说明" data-en="Custom source docs"></a>
+        </div>
+      </div>
+      <div class="import-panel">
+        <div class="panel-label" data-zh="示例链接 / 星海音乐源" data-en="Example links / XingHai"></div>
+        <div class="code-box">
+          <div class="code-line">
+            <div>
+              <span class="tag" data-zh="原始" data-en="Direct"></span>
+              <code>https://raw.githubusercontent.com/pdone/lx-music-source/main/xinghai/latest.js</code>
+            </div>
+            <button type="button" class="btn-mini" data-copy-type="raw" data-copy-id="xinghai" data-zh="复制" data-en="Copy" data-aria-zh="复制 原始链接" data-aria-en="Copy raw link"></button>
+          </div>
+          <div class="code-line">
+            <div>
+              <span class="tag" data-zh="加速" data-en="Mirror"></span>
+              <code id="exampleMirrorUrl">https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/xinghai/latest.js</code>
+            </div>
+            <button type="button" class="btn-mini" data-copy-type="mirror" data-copy-id="xinghai" data-zh="复制" data-en="Copy" data-aria-zh="复制 加速链接" data-aria-en="Copy mirror link"></button>
+          </div>
+        </div>
+        <div class="mirror-list">
+          <div class="panel-label" data-zh="可用加速站点" data-en="Available mirrors"></div>
+          <p data-zh="复制加速链接时会使用当前选中的站点；高亮项为当前选择。" data-en="Copy mirror link uses the selected mirror; the highlighted entry is the current choice."></p>
+          <ul id="mirrorList"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-line" id="credits" aria-labelledby="creditsHeading">
+    <div class="wrap">
+      <div class="sec-kicker">04</div>
+      <h2 id="creditsHeading" data-zh="来源与致谢" data-en="Credits & projects"></h2>
+      <div class="credits-cols">
+        <div class="credits-col">
+          <h3 data-zh="数据来源" data-en="Source credits"></h3>
+          <ul class="credit-list">
+            <li><a href="https://github.com/Huibq/keep-alive/" target="_blank" rel="noopener">Huibq / keep-alive</a></li>
+            <li><a href="https://github.com/Macrohard0001/HYWmusic_source" target="_blank" rel="noopener">HYWmusic 公益版</a></li>
+            <li><a href="https://github.com/haonanren118/jiexiang-Music-Source" target="_blank" rel="noopener">JieXiang</a></li>
+            <li>ChangQing（长青 SVIP 音源 by 元力菌）</li>
+            <li>HuanYin（幻音音源 by 竹佀）</li>
+            <li>XingHai（星海音乐源 by 万去了了 / 科学大魔王）</li>
+            <li>Fish（fish_music by 大鱼吃小鱼）</li>
+            <li>HelloWorld（by hello world）</li>
+            <li>YuNingXi（lx-玉宁熙-Pro by ynx）</li>
+            <li>FeiChangDao（非常刀 by 群主要进去）</li>
+            <li>QingLiang（轻量音源 by 本地定制）</li>
+            <li>SuYin（溯音音源 by 竹佀）</li>
+            <li>XingLan（星澜聚合音源 by 星澜团队）</li>
+            <li>DouBao（豆包定制聚合音源 by 豆包定制）</li>
+          </ul>
+        </div>
+        <div class="credits-col">
+          <h3 data-zh="关联项目" data-en="Related projects"></h3>
+          <ul class="credit-list">
+            <li><a href="https://github.com/lyswhut/lx-music-desktop" target="_blank" rel="noopener">lx-music-desktop</a> — 洛雪音乐桌面版</li>
+            <li><a href="https://github.com/lyswhut/lx-music-mobile" target="_blank" rel="noopener">lx-music-mobile</a> — 洛雪音乐移动版</li>
+            <li><a href="https://github.com/lyswhut/lx-music-sync-server" target="_blank" rel="noopener">lx-music-sync-server</a> — 多设备同步服务端</li>
+            <li><a href="https://github.com/any-listen/any-listen" target="_blank" rel="noopener">any-listen</a> — 基于 Web 的在线音乐播放器</li>
+          </ul>
+        </div>
+      </div>
+      <p class="disclaimer" data-zh="内容源于网络，仅供学习交流，请勿用于商业用途。" data-en="Content is collected from the web for learning and exchange only."></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-text" data-zh="洛雪音乐源" data-en="LX Music Source"></span>
+    </a>
+    <p class="foot-note" data-zh="LX Music Source / 内容源于网络" data-en="LX Music Source / Content from the web"></p>
+    <div class="foot-links">
+      <a class="sponsor-link" href="https://awaw.cc/sponsor" target="_blank" rel="noopener" data-zh="赞助" data-en="Sponsor"></a>
+      <a href="https://github.com/pdone/lx-music-source" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://raw.githubusercontent.com/pdone/lx-music-source/health-status/status.svg" target="_blank" rel="noopener">status.svg</a>
+      <a href="#top" data-zh="回到顶部" data-en="Back to top"></a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+const RAW_PATH = 'raw.githubusercontent.com/pdone/lx-music-source/main/';
+const RAW_BASE = 'https://' + RAW_PATH;
+const MIRRORS = [
+  { base: 'https://gh-proxy.org/', host: 'gh-proxy.org', isDefault: true },
+  { base: 'https://gh.llkk.cc/', host: 'gh.llkk.cc' },
+  { base: 'https://github.moeyy.xyz/', host: 'github.moeyy.xyz' },
+  { base: 'https://ghproxy.cn/', host: 'ghproxy.cn' },
+  { base: 'https://gh.api.99988866.xyz/', host: 'gh.api.99988866.xyz' },
+  { base: 'https://ghp.ci/', host: 'ghp.ci' },
+  { base: 'https://ghproxy.net/', host: 'ghproxy.net' }
+];
+const SORT_MODES = ['default', 'name', 'availability'];
+const STATUS_RANK = { ok: 0, warn: 1, dead: 2, na: 3 };
+const SITE_DATA = (window.LX_SITE_DATA && typeof window.LX_SITE_DATA === 'object') ? window.LX_SITE_DATA : {};
+const SOURCES = (Array.isArray(SITE_DATA.sources) ? SITE_DATA.sources : [])
+  .filter((source) => source && typeof source.id === 'string')
+  .map((source) => ({
+    id: source.id,
+    zh: typeof source.zh === 'string' && source.zh ? source.zh : source.id,
+    en: typeof source.en === 'string' && source.en ? source.en : (source.zh || source.id),
+    ver: typeof source.ver === 'string' && source.ver ? source.ver : '—',
+    author: typeof source.author === 'string' && source.author ? source.author : '—',
+    status: ['ok', 'warn', 'dead', 'na'].includes(source.status) ? source.status : 'na'
+  }));
+let statusUpdatedAt = typeof SITE_DATA.statusUpdatedAt === 'string' ? SITE_DATA.statusUpdatedAt : '';
+const STATUS_CODE_MAP = { '可用': 'ok', '异常': 'warn', '失效': 'dead' };
+const HEALTH_STATE_URL = 'https://raw.githubusercontent.com/pdone/lx-music-source/health-status/health-state.json';
+const HEALTH_TIMEOUT_MS = 6000;
+const STATUS_LABEL = {
+  zh: { ok: '可用', warn: '异常', dead: '失效', na: '未检测' },
+  en: { ok: 'Available', warn: 'Degraded', dead: 'Down', na: 'Unchecked' }
+};
+const TEXT = {
+  zh: {
+    copyLead: '复制', rawLink: '原始链接', mirrorLink: '加速链接',
+    copyRawAria: '复制 原始链接', copyMirrorAria: '复制 加速链接',
+    copiedRaw: '已复制原始链接', copiedMirror: '已复制加速链接',
+    showing: '显示', of: '个音源', totalSep: ' / ',
+    empty: '没有匹配的音源，换个关键词试试。'
+  },
+  en: {
+    copyLead: 'Copy', rawLink: 'Raw link', mirrorLink: 'Mirror link',
+    copyRawAria: 'Copy raw link', copyMirrorAria: 'Copy mirror link',
+    copiedRaw: 'Raw link copied', copiedMirror: 'Mirror link copied',
+    showing: 'Showing', of: 'sources', totalSep: ' of ',
+    empty: 'No sources match. Try another keyword.'
+  }
+};
+
+let lang = document.documentElement.lang.startsWith('en') ? 'en' : 'zh';
+let filter = 'all';
+let query = '';
+let toastTimer = null;
+let storedSort = null;
+let storedMirror = null;
+try {
+  storedSort = localStorage.getItem('lx-sort');
+  storedMirror = localStorage.getItem('lx-mirror');
+} catch (e) {}
+let sortMode = SORT_MODES.includes(storedSort) ? storedSort : 'default';
+let mirrorBase = MIRRORS.some((m) => m.base === storedMirror) ? storedMirror : MIRRORS[0].base;
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const searchInput = $('#search');
+const sourceList = $('#sourceList');
+const emptyState = $('#emptyState');
+const signalMap = $('#signalMap');
+const issueList = $('#issueList');
+const ratioBar = $('#ratioBar');
+const resultCount = $('#resultCount');
+const toast = $('#toast');
+const themeBtn = $('#themeBtn');
+const sortSelect = $('#sortSelect');
+const mirrorSelect = $('#mirrorSelect');
+const exampleMirror = $('#exampleMirrorUrl');
+const mirrorList = $('#mirrorList');
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function statusLabel(status) {
+  return STATUS_LABEL[lang][status];
+}
+
+function nameOf(source) {
+  return lang === 'zh' ? source.zh : source.en;
+}
+
+function linkFor(type, id) {
+  return (type === 'raw' ? RAW_BASE : mirrorBase + RAW_PATH) + id + '/latest.js';
+}
+
+function mirrorHost() {
+  const found = MIRRORS.find((m) => m.base === mirrorBase);
+  return found ? found.host : mirrorBase.replace(/^https?:\/\//, '').replace(/\/$/, '');
+}
+
+function renderMirrorOptions() {
+  mirrorSelect.innerHTML = MIRRORS.map((m) => {
+    const label = m.host + (m.isDefault ? (lang === 'zh' ? '（默认）' : ' (default)') : '');
+    return '<option value="' + m.base + '">' + escapeHtml(label) + '</option>';
+  }).join('');
+  mirrorSelect.value = mirrorBase;
+}
+
+function renderMirrorState() {
+  exampleMirror.textContent = linkFor('mirror', 'xinghai');
+  mirrorList.innerHTML = MIRRORS.map((m) =>
+    '<li class="' + (m.base === mirrorBase ? 'active' : '') + '">' + escapeHtml(m.host + '/') + '</li>'
+  ).join('');
+}
+
+function counts() {
+  const result = { all: SOURCES.length, ok: 0, warn: 0, dead: 0, na: 0 };
+  SOURCES.forEach((s) => { result[s.status] += 1; });
+  result.checked = result.all - result.na;
+  result.issue = result.warn + result.dead;
+  return result;
+}
+
+function renderSignalMap() {
+  const c = counts();
+  signalMap.innerHTML = SOURCES.map((s, i) => {
+    const tip = nameOf(s) + ' / ' + statusLabel(s.status) + ' / ' + s.id;
+    return '<button type="button" class="signal status-' + s.status + '" data-id="' + s.id + '" style="--i:' + i + '" title="' + escapeHtml(tip) + '" aria-label="' + escapeHtml(tip) + '">' +
+      '<span class="signal-track"><span class="signal-bar"></span></span>' +
+      '<span class="signal-id">' + escapeHtml(s.id) + '</span>' +
+      '</button>';
+  }).join('');
+  void c;
+}
+
+function filteredSources() {
+  const q = query.trim().toLowerCase();
+  const list = SOURCES.filter((s) => {
+    const passFilter = filter === 'all'
+      || (filter === 'ok' && s.status === 'ok')
+      || (filter === 'issue' && (s.status === 'warn' || s.status === 'dead'))
+      || (filter === 'na' && s.status === 'na');
+    if (!passFilter) return false;
+    if (!q) return true;
+    return [s.id, s.zh, s.en, s.author, s.ver].join(' ').toLowerCase().includes(q);
+  });
+  if (sortMode === 'name') {
+    const collator = new Intl.Collator(lang === 'zh' ? 'zh-Hans-CN' : 'en', { sensitivity: 'base', numeric: true });
+    list.sort((a, b) => collator.compare(nameOf(a), nameOf(b)) || collator.compare(a.id, b.id));
+  } else if (sortMode === 'availability') {
+    list.sort((a, b) => (STATUS_RANK[a.status] - STATUS_RANK[b.status]) || (SOURCES.indexOf(a) - SOURCES.indexOf(b)));
+  }
+  return list;
+}
+
+function renderSources() {
+  const t = TEXT[lang];
+  const list = filteredSources();
+  sourceList.innerHTML = list.map((s, i) => {
+    const index = String(i + 1).padStart(2, '0');
+    return '<div class="src-row" id="src-' + s.id + '" data-id="' + s.id + '">' +
+      '<span class="src-idx">' + index + '</span>' +
+      '<div class="src-main">' +
+        '<div class="src-title"><span class="status-indicator ' + s.status + '" tabindex="0" role="img" aria-label="' + escapeHtml(statusLabel(s.status)) + '" data-tip="' + escapeHtml(statusLabel(s.status)) + '"><i></i></span><span class="src-name">' + escapeHtml(nameOf(s)) + '</span><span class="src-dir">' + escapeHtml(s.id) + '</span></div>' +
+        '<div class="src-meta"><span>' + escapeHtml(s.ver) + '</span><span>' + escapeHtml(s.author) + '</span></div>' +
+      '</div>' +
+      '<div class="src-actions">' +
+        '<span class="copy-lead">' + t.copyLead + '</span>' +
+        '<div class="copy-group">' +
+          '<button type="button" class="btn-copy" data-copy-type="raw" data-copy-id="' + s.id + '" aria-label="' + escapeHtml(t.copyRawAria) + '">' + t.rawLink + '</button>' +
+          '<button type="button" class="btn-copy" data-copy-type="mirror" data-copy-id="' + s.id + '" aria-label="' + escapeHtml(t.copyMirrorAria) + '">' + t.mirrorLink + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  emptyState.hidden = list.length !== 0;
+  emptyState.textContent = t.empty;
+  resultCount.textContent = lang === 'zh'
+    ? t.showing + ' ' + list.length + t.totalSep + SOURCES.length + ' ' + t.of
+    : t.showing + ' ' + list.length + t.totalSep + SOURCES.length + ' ' + t.of;
+  const visible = new Set(list.map((s) => s.id));
+  $$('.signal', signalMap).forEach((el) => el.classList.toggle('is-dim', !visible.has(el.dataset.id)));
+}
+
+function renderReadout() {
+  const c = counts();
+  $$('[data-stat]').forEach((el) => { el.textContent = String(c[el.dataset.stat] ?? ''); });
+  $$('[data-filter-count]').forEach((el) => { el.textContent = String(c[el.dataset.filterCount] ?? ''); });
+  const segs = ['ok', 'warn', 'dead', 'na'].filter((k) => c[k] > 0).map((k) =>
+    '<span class="seg ' + k + '" style="flex:' + c[k] + '" title="' + escapeHtml(statusLabel(k) + ': ' + c[k]) + '"></span>'
+  ).join('');
+  ratioBar.innerHTML = segs;
+  ratioBar.setAttribute('aria-label', lang === 'zh'
+    ? '可用 ' + c.ok + '，异常 ' + c.warn + '，失效 ' + c.dead + '，未检测 ' + c.na
+    : 'Available ' + c.ok + ', degraded ' + c.warn + ', down ' + c.dead + ', unchecked ' + c.na);
+  const issues = SOURCES.filter((s) => s.status !== 'ok');
+  issueList.innerHTML = issues.map((s) =>
+    '<a class="issue-item" href="#src-' + s.id + '" data-jump="' + s.id + '">' +
+      '<span class="issue-dot ' + s.status + '"></span>' +
+      '<span class="issue-name">' + escapeHtml(nameOf(s)) + '</span>' +
+      '<span class="issue-state">' + statusLabel(s.status) + '</span>' +
+    '</a>'
+  ).join('');
+}
+
+function snapshotLabel() {
+  if (statusUpdatedAt) return statusUpdatedAt;
+  return lang === 'zh' ? '未知' : 'unknown';
+}
+
+function renderSnapshotLabels() {
+  const snap = snapshotLabel();
+  const hero = $('#heroSnapshotText');
+  if (hero) {
+    hero.textContent = lang === 'zh'
+      ? '每日 01:00 自动体检，快照 ' + snap
+      : 'Checked daily at 01:00, snapshot ' + snap;
+  }
+  const readout = $('#readoutSnapshotText');
+  if (readout) {
+    readout.textContent = lang === 'zh' ? '本日读数 / ' + snap : 'Readout / ' + snap;
+  }
+}
+
+function applyHealthState(state) {
+  if (!state || typeof state !== 'object') return false;
+  const stateSources = state.sources;
+  const updatedAt = state.updated_at;
+  if (typeof updatedAt !== 'string' || !updatedAt.trim()) return false;
+  if (!stateSources || typeof stateSources !== 'object' || Array.isArray(stateSources)) return false;
+  for (const key of Object.keys(stateSources)) {
+    if (typeof stateSources[key] !== 'string') return false;
+  }
+  SOURCES.forEach((source) => {
+    source.status = STATUS_CODE_MAP[stateSources[source.id]] || 'na';
+  });
+  statusUpdatedAt = updatedAt.trim();
+  renderAll();
+  return true;
+}
+
+async function refreshHealthState() {
+  if (typeof fetch !== 'function') return;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (controller) controller.abort(); }, HEALTH_TIMEOUT_MS);
+  try {
+    const response = await fetch(HEALTH_STATE_URL, {
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    });
+    if (!response.ok) return;
+    const state = await response.json();
+    applyHealthState(state);
+  } catch (e) {
+    // 请求失败或超时时保留构建期快照及其时间
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function renderAll() {
+  renderSignalMap();
+  renderReadout();
+  renderSources();
+  renderMirrorOptions();
+  renderMirrorState();
+  renderSnapshotLabels();
+  sortSelect.value = sortMode;
+  syncThemeLabel();
+}
+
+function jumpToSource(id) {
+  let row = document.getElementById('src-' + id);
+  if (!row) {
+    filter = 'all';
+    query = '';
+    searchInput.value = '';
+    $$('.filter').forEach((b) => b.classList.toggle('active', b.dataset.filter === 'all'));
+    renderSources();
+    row = document.getElementById('src-' + id);
+  }
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.classList.remove('flash');
+  void row.offsetWidth;
+  row.classList.add('flash');
+  setTimeout(() => row.classList.remove('flash'), 1500);
+}
+
+async function copyUrl(url, type, button) {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(url);
+    ok = true;
+  } catch (e) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) {}
+  }
+  const baseMsg = type === 'raw'
+    ? TEXT[lang].copiedRaw
+    : TEXT[lang].copiedMirror + (lang === 'zh' ? '（' + mirrorHost() + '）' : ' (' + mirrorHost() + ')');
+  const msg = baseMsg + (ok ? '' : (lang === 'zh' ? '（复制失败，请手动复制）' : ' (copy failed)'));
+  showToast(msg);
+  if (ok && button) {
+    button.classList.add('copied');
+    setTimeout(() => button.classList.remove('copied'), 900);
+  }
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+}
+
+function syncThemeLabel() {
+  const isDark = document.documentElement.dataset.theme !== 'light';
+  themeBtn.setAttribute('aria-label', lang === 'zh'
+    ? (isDark ? '切换到浅色模式' : '切换到深色模式')
+    : (isDark ? 'Switch to light theme' : 'Switch to dark theme'));
+}
+
+function applyLang(next, persist) {
+  lang = next === 'en' ? 'en' : 'zh';
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  if (persist) { try { localStorage.setItem('lx-lang-pref', lang); } catch (e) {} }
+  $$('[data-zh]').forEach((el) => { el.textContent = el.dataset[lang]; });
+  $$('[data-ph-zh]').forEach((el) => { el.placeholder = el.dataset[lang === 'zh' ? 'phZh' : 'phEn']; });
+  $$('[data-aria-zh]').forEach((el) => { el.setAttribute('aria-label', el.dataset[lang === 'zh' ? 'ariaZh' : 'ariaEn']); });
+  $$('[data-lang-btn]').forEach((btn) => {
+    const active = btn.dataset.langBtn === lang;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  document.title = lang === 'zh' ? '洛雪音乐源 · LX Music Source' : 'LX Music Source · 洛雪音乐源';
+  renderAll();
+}
+
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('lx-theme-d1', next); } catch (e) {}
+  syncThemeLabel();
+});
+
+$$('[data-lang-btn]').forEach((btn) => {
+  btn.addEventListener('click', () => applyLang(btn.dataset.langBtn, true));
+});
+
+sortSelect.addEventListener('change', () => {
+  sortMode = SORT_MODES.includes(sortSelect.value) ? sortSelect.value : 'default';
+  try { localStorage.setItem('lx-sort', sortMode); } catch (e) {}
+  renderSources();
+});
+
+mirrorSelect.addEventListener('change', () => {
+  if (!MIRRORS.some((m) => m.base === mirrorSelect.value)) return;
+  mirrorBase = mirrorSelect.value;
+  try { localStorage.setItem('lx-mirror', mirrorBase); } catch (e) {}
+  renderMirrorState();
+});
+
+searchInput.addEventListener('input', (e) => {
+  query = e.target.value;
+  renderSources();
+});
+
+$$('.filter').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filter = btn.dataset.filter;
+    $$('.filter').forEach((b) => b.classList.toggle('active', b === btn));
+    renderSources();
+  });
+});
+
+document.addEventListener('click', (e) => {
+  const copyBtn = e.target.closest('[data-copy-type]');
+  if (copyBtn) {
+    const id = copyBtn.dataset.copyId;
+    const type = copyBtn.dataset.copyType;
+    copyUrl(linkFor(type, id), type, copyBtn);
+    return;
+  }
+  const signal = e.target.closest('.signal');
+  if (signal) {
+    jumpToSource(signal.dataset.id);
+    return;
+  }
+  const jump = e.target.closest('[data-jump]');
+  if (jump) {
+    e.preventDefault();
+    jumpToSource(jump.dataset.jump);
+  }
+});
+
+applyLang(lang, false);
+sortSelect.value = sortMode;
+refreshHealthState();
+
+const themeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+if (themeQuery) {
+  const onThemePrefChange = (e) => {
+    let stored = null;
+    try { stored = localStorage.getItem('lx-theme-d1'); } catch (err) {}
+    if (stored || new URLSearchParams(location.search).get('theme')) return;
+    document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
+    syncThemeLabel();
+  };
+  if (themeQuery.addEventListener) themeQuery.addEventListener('change', onThemePrefChange);
+  else if (themeQuery.addListener) themeQuery.addListener(onThemePrefChange);
+}
+
+window.addEventListener('languagechange', () => {
+  let stored = null;
+  try { stored = localStorage.getItem('lx-lang-pref'); } catch (e) {}
+  if (stored || new URLSearchParams(location.search).get('lang')) return;
+  const browserLang = (navigator.languages && navigator.languages[0]) || navigator.language || 'zh-CN';
+  applyLang(/^zh/i.test(browserLang) ? 'zh' : 'en', false);
+});
+</script>
+</body>
+</html>

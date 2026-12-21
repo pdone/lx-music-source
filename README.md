@@ -6,10 +6,11 @@
 > [!TIP]
 > 下面每种音源包含两个链接，第一个是 GitHub 原始链接，第二个是加速链接（供访问 GitHub 受限的用户使用）。
 >
-> 也可以直接访问网站，按「本站链接」导入（站点分别托管在 Cloudflare Pages 与 Vercel，内容随本仓库更新）：
+> 也可以直接访问网站，按「本站链接」导入（站点分别托管在 Cloudflare Pages、Vercel 与 Netlify，内容随本仓库更新）：
 >
 > - https://lx-ms.pages.dev
 > - https://lx-ms.vercel.app
+> - https://lx-ms.netlify.app
 
 <a id="changqing"></a>
 ### ChangQing

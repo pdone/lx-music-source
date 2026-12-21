@@ -76,7 +76,7 @@ python build_site.py
 - 构建命令：留空
 - 构建输出目录：`site`
 - 修改音源或需要刷新快照后，在仓库根目录运行 `python build_site.py` 并提交 `site/data.js` 与 `site/src/`
-- 官网不依赖 `design-demos/`、Node 或前端构建工具；favicon 保持现状，未新增图标资源
+- 官网不依赖 `design-demos/`、Node 或前端构建工具；图标沿用页面 brand 三柱标记：`site/favicon.svg`、`site/apple-touch-icon.png`、`site/icon-192.png`、`site/icon-512.png`、`site/icon-maskable-512.png`，PWA 声明为 `site/manifest.json`
 
 ### 添加新版本
 

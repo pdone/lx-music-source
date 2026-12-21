@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>洛雪音乐源 · LX Music Source</title>
-<meta name="description" content="洛雪音乐源目录：持续维护的洛雪音乐自定义音源集合，每日自动检测，提供原始与加速导入链接。">
-<link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="description" content="洛雪音乐源目录：持续维护的洛雪音乐自定义音源集合，每日自动检测，提供本站、原始与加速导入链接。">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="mask-icon" href="favicon.svg" color="#c8f169">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0b0a">
 <script>
 (function () {
   var p = new URLSearchParams(location.search);
@@ -43,9 +44,9 @@
   --warn: #f2c14e;
   --dead: #ff6b5e;
   --na: #8b90a0;
-  --font-display: "Archivo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-body: "Archivo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --font-display: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", "Courier New", monospace;
   --radius: 4px;
 }
 html[data-theme="light"] {
@@ -817,8 +818,8 @@ function filteredSources() {
     return [s.id, s.zh, s.en, s.author, s.ver].join(' ').toLowerCase().includes(q);
   });
   if (sortMode === 'name') {
-    const collator = new Intl.Collator(lang === 'zh' ? 'zh-Hans-CN' : 'en', { sensitivity: 'base', numeric: true });
-    list.sort((a, b) => collator.compare(nameOf(a), nameOf(b)) || collator.compare(a.id, b.id));
+    const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+    list.sort((a, b) => collator.compare(a.en, b.en) || collator.compare(a.id, b.id));
   } else if (sortMode === 'availability') {
     list.sort((a, b) => (STATUS_RANK[a.status] - STATUS_RANK[b.status]) || (SOURCES.indexOf(a) - SOURCES.indexOf(b)));
   }

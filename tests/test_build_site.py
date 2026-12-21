@@ -173,6 +173,29 @@ class OutputTests(unittest.TestCase):
             self.assertEqual(data['sources'][0]['status'], 'ok')
             self.assertEqual(data['sources'][1]['status'], 'na')
 
+    def test_sync_site_sources_copies_and_prunes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_latest(root, 'a', '/*!\n * @name a\n * @version 1\n * @author A\n */\n')
+            _write_latest(root, 'b', '/*!\n * @name b\n * @version 2\n * @author B\n */\n')
+            stale = root / 'site' / 'src' / 'old' / 'latest.js'
+            stale.parent.mkdir(parents=True)
+            stale.write_text('old', encoding='utf-8')
+
+            synced = build_site.sync_site_sources(root)
+            self.assertEqual(synced, ['a', 'b'])
+            self.assertEqual(
+                (root / 'site' / 'src' / 'a' / 'latest.js').read_bytes(),
+                (root / 'a' / 'latest.js').read_bytes(),
+            )
+            self.assertTrue((root / 'site' / 'src' / 'b' / 'latest.js').is_file())
+            self.assertFalse(stale.parent.exists())
+
+            target = root / 'site' / 'src' / 'a' / 'latest.js'
+            _write_latest(root, 'a', '/*!\n * @name a\n * @version 3\n * @author A\n */\n')
+            build_site.sync_site_sources(root)
+            self.assertEqual(target.read_bytes(), (root / 'a' / 'latest.js').read_bytes())
+
     def test_source_date_epoch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

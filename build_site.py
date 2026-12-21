@@ -4,6 +4,7 @@
 - 扫描根级 `*/latest.js` 头部 `@name` / `@version` / `@author`；
 - 合并已收录音源的中英文显示名与作者展示覆盖表，未知音源回退到头部名称与目录 ID；
 - 健康状态按 `--state` → 本地 `.health-state.json` → `git show origin/health-status:health-state.json` → 全 `na` 回退；
+- 把根级 `*/latest.js` 同步到 `site/src/<目录>/latest.js`，供站点域名下在线导入；
 - 输出确定性内容，默认 `generatedAt` 取输入文件最新修改时间（UTC），可用 `--generated-at` 或 `SOURCE_DATE_EPOCH` 覆盖。
 """
 
@@ -13,6 +14,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -25,6 +27,7 @@ if hasattr(sys.stdout, 'reconfigure'):
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUTPUT = Path('site') / 'data.js'
+DEFAULT_SOURCES_DIR = Path('site') / 'src'
 HEALTH_STATE_REF = 'origin/health-status:health-state.json'
 
 # 已收录音源的展示覆盖表；未知音源回退到 latest.js 头部信息
@@ -229,6 +232,29 @@ def write_data_js(root: Path, data: dict[str, Any], output: Path | None = None) 
     return target
 
 
+def sync_site_sources(root: Path, target_dir: Path | None = None) -> list[str]:
+    """把根级 `*/latest.js` 同步到 `site/src/<目录>/latest.js`，返回同步的音源 ID。"""
+    target = target_dir if target_dir is not None else root / DEFAULT_SOURCES_DIR
+    if not target.is_absolute():
+        target = root / target
+    target.mkdir(parents=True, exist_ok=True)
+    synced: list[str] = []
+    for latest in sorted(root.glob('*/latest.js'), key=lambda p: p.parent.name):
+        if not latest.is_file():
+            continue
+        source_id = latest.parent.name
+        payload = latest.read_bytes()
+        dest = target / source_id / 'latest.js'
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.is_file() or dest.read_bytes() != payload:
+            dest.write_bytes(payload)
+        synced.append(source_id)
+    for child in target.iterdir():
+        if child.is_dir() and child.name not in synced:
+            shutil.rmtree(child)
+    return synced
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='生成官网数据 site/data.js')
     parser.add_argument('--root', type=Path, default=ROOT, help='仓库根目录，默认脚本所在目录')
@@ -246,8 +272,10 @@ def main(argv: list[str] | None = None) -> int:
         generated_at=args.generated_at,
     )
     target = write_data_js(root, data, args.output)
+    synced = sync_site_sources(root)
     snapshot = data['statusUpdatedAt'] or '未知'
     print(f'✅ 已生成 {target}（{len(data["sources"])} 个音源，快照 {snapshot}）')
+    print(f'✅ 已同步 {len(synced)} 个音源脚本到 {root / DEFAULT_SOURCES_DIR}')
     return 0
 
 

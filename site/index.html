@@ -413,7 +413,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 
       <div class="hero-copy">
         <div class="hero-kicker"><span class="pulse" aria-hidden="true"></span><span id="heroSnapshotText"></span></div>
         <h1 id="heroTitle" data-zh="洛雪音乐源" data-en="LX Music Source"></h1>
-        <p class="hero-lead" data-zh="18 个洛雪音乐自定义音源，集中在一个目录里。每个音源提供原始与加速两条导入链接，状态每天自动检测。" data-en="18 custom sources for LX Music in one maintained index. Every entry ships with a direct link and a mirror, with automatic health checks every day."></p>
+        <p class="hero-lead" data-zh="18 个洛雪音乐自定义音源，集中在一个目录里。每个音源提供本站、原始与加速三条导入链接，状态每天自动检测。" data-en="18 custom sources for LX Music in one maintained index. Every entry ships with a site link, a direct link and a mirror, with automatic health checks every day."></p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#sources" data-zh="浏览全部音源" data-en="Browse all sources"></a>
           <a class="btn btn-ghost" href="https://github.com/pdone/lx-music-source" target="_blank" rel="noopener" data-zh="GitHub 仓库" data-en="GitHub repo"></a>
@@ -542,13 +542,13 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 
       <div class="import-intro">
         <div class="sec-kicker">03</div>
         <h2 id="importHeading" data-zh="接入" data-en="Import"></h2>
-        <p data-zh="每个音源都有两条链接：GitHub 原始链接，以及可切换加速站点的加速链接。复制链接后，按下方步骤导入即可。" data-en="Every source has two links: a GitHub raw link and a mirror link that follows your selected mirror site. Copy a link, then follow the steps below."></p>
+        <p data-zh="每个音源都有三条链接：本站链接、GitHub 原始链接，以及可切换加速站点的加速链接。复制链接后，按下方步骤导入即可。" data-en="Every source has three links: a site link, a GitHub raw link and a mirror link that follows your selected mirror site. Copy a link, then follow the steps below."></p>
         <div class="steps">
           <div class="step">
             <span class="step-num">01</span>
             <div>
               <h3 data-zh="复制链接" data-en="Copy a link"></h3>
-              <p data-zh="在上方目录里选择音源，复制原始链接或加速链接。" data-en="Pick a source above and copy its raw link or mirror link."></p>
+              <p data-zh="在上方目录里选择音源，复制本站链接、原始链接或加速链接。" data-en="Pick a source above and copy its site link, raw link or mirror link."></p>
             </div>
           </div>
           <div class="step">
@@ -576,6 +576,13 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 
       <div class="import-panel">
         <div class="panel-label" data-zh="示例链接 / 星海音乐源" data-en="Example links / XingHai"></div>
         <div class="code-box">
+          <div class="code-line">
+            <div>
+              <span class="tag" data-zh="本站" data-en="Site"></span>
+              <code id="exampleSiteUrl">https://lx-ms.pages.dev/src/xinghai/latest.js</code>
+            </div>
+            <button type="button" class="btn-mini" data-copy-type="site" data-copy-id="xinghai" data-zh="复制" data-en="Copy" data-aria-zh="复制 本站链接" data-aria-en="Copy site link"></button>
+          </div>
           <div class="code-line">
             <div>
               <span class="tag" data-zh="原始" data-en="Direct"></span>
@@ -661,6 +668,8 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 
 <script>
 const RAW_PATH = 'raw.githubusercontent.com/pdone/lx-music-source/main/';
 const RAW_BASE = 'https://' + RAW_PATH;
+const SITE_FALLBACK_ORIGIN = 'https://lx-ms.pages.dev';
+const SITE_ORIGIN = /^https?:$/.test(location.protocol) ? location.origin : SITE_FALLBACK_ORIGIN;
 const MIRRORS = [
   { base: 'https://gh-proxy.org/', host: 'gh-proxy.org', isDefault: true },
   { base: 'https://gh.llkk.cc/', host: 'gh.llkk.cc' },
@@ -693,16 +702,16 @@ const STATUS_LABEL = {
 };
 const TEXT = {
   zh: {
-    copyLead: '复制', rawLink: '原始链接', mirrorLink: '加速链接',
-    copyRawAria: '复制 原始链接', copyMirrorAria: '复制 加速链接',
-    copiedRaw: '已复制原始链接', copiedMirror: '已复制加速链接',
+    copyLead: '复制', siteLink: '本站链接', rawLink: '原始链接', mirrorLink: '加速链接',
+    copySiteAria: '复制 本站链接', copyRawAria: '复制 原始链接', copyMirrorAria: '复制 加速链接',
+    copiedSite: '已复制本站链接', copiedRaw: '已复制原始链接', copiedMirror: '已复制加速链接',
     showing: '显示', of: '个音源', totalSep: ' / ',
     empty: '没有匹配的音源，换个关键词试试。'
   },
   en: {
-    copyLead: 'Copy', rawLink: 'Raw link', mirrorLink: 'Mirror link',
-    copyRawAria: 'Copy raw link', copyMirrorAria: 'Copy mirror link',
-    copiedRaw: 'Raw link copied', copiedMirror: 'Mirror link copied',
+    copyLead: 'Copy', siteLink: 'Site link', rawLink: 'Raw link', mirrorLink: 'Mirror link',
+    copySiteAria: 'Copy site link', copyRawAria: 'Copy raw link', copyMirrorAria: 'Copy mirror link',
+    copiedSite: 'Site link copied', copiedRaw: 'Raw link copied', copiedMirror: 'Mirror link copied',
     showing: 'Showing', of: 'sources', totalSep: ' of ',
     empty: 'No sources match. Try another keyword.'
   }
@@ -734,6 +743,7 @@ const toast = $('#toast');
 const themeBtn = $('#themeBtn');
 const sortSelect = $('#sortSelect');
 const mirrorSelect = $('#mirrorSelect');
+const exampleSite = $('#exampleSiteUrl');
 const exampleMirror = $('#exampleMirrorUrl');
 const mirrorList = $('#mirrorList');
 
@@ -750,6 +760,7 @@ function nameOf(source) {
 }
 
 function linkFor(type, id) {
+  if (type === 'site') return SITE_ORIGIN + '/src/' + id + '/latest.js';
   return (type === 'raw' ? RAW_BASE : mirrorBase + RAW_PATH) + id + '/latest.js';
 }
 
@@ -767,6 +778,7 @@ function renderMirrorOptions() {
 }
 
 function renderMirrorState() {
+  exampleSite.textContent = linkFor('site', 'xinghai');
   exampleMirror.textContent = linkFor('mirror', 'xinghai');
   mirrorList.innerHTML = MIRRORS.map((m) =>
     '<li class="' + (m.base === mirrorBase ? 'active' : '') + '">' + escapeHtml(m.host + '/') + '</li>'
@@ -827,6 +839,7 @@ function renderSources() {
       '<div class="src-actions">' +
         '<span class="copy-lead">' + t.copyLead + '</span>' +
         '<div class="copy-group">' +
+          '<button type="button" class="btn-copy" data-copy-type="site" data-copy-id="' + s.id + '" aria-label="' + escapeHtml(t.copySiteAria) + '">' + t.siteLink + '</button>' +
           '<button type="button" class="btn-copy" data-copy-type="raw" data-copy-id="' + s.id + '" aria-label="' + escapeHtml(t.copyRawAria) + '">' + t.rawLink + '</button>' +
           '<button type="button" class="btn-copy" data-copy-type="mirror" data-copy-id="' + s.id + '" aria-label="' + escapeHtml(t.copyMirrorAria) + '">' + t.mirrorLink + '</button>' +
         '</div>' +
@@ -965,9 +978,11 @@ async function copyUrl(url, type, button) {
       ta.remove();
     } catch (e) {}
   }
-  const baseMsg = type === 'raw'
-    ? TEXT[lang].copiedRaw
-    : TEXT[lang].copiedMirror + (lang === 'zh' ? '（' + mirrorHost() + '）' : ' (' + mirrorHost() + ')');
+  const baseMsg = type === 'site'
+    ? TEXT[lang].copiedSite
+    : type === 'raw'
+      ? TEXT[lang].copiedRaw
+      : TEXT[lang].copiedMirror + (lang === 'zh' ? '（' + mirrorHost() + '）' : ' (' + mirrorHost() + ')');
   const msg = baseMsg + (ok ? '' : (lang === 'zh' ? '（复制失败，请手动复制）' : ' (copy failed)'));
   showToast(msg);
   if (ok && button) {

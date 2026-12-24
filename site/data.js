@@ -1,7 +1,7 @@
 /* 此文件由 build_site.py 生成，请勿手工编辑 */
 window.LX_SITE_DATA = {
-  "generatedAt": "2026-12-21T01:50:59Z",
-  "statusUpdatedAt": "2026-12-20 10:27",
+  "generatedAt": "2026-12-24T13:26:43Z",
+  "statusUpdatedAt": "2026-12-22 01:07",
   "sources": [
     {
       "id": "changqing",
@@ -31,7 +31,7 @@ window.LX_SITE_DATA = {
       "id": "fish",
       "zh": "fish_music",
       "en": "fish_music",
-      "ver": "v1.10.0",
+      "ver": "v1.10.1",
       "author": "大鱼吃小鱼",
       "status": "ok"
     },
@@ -97,7 +97,7 @@ window.LX_SITE_DATA = {
       "en": "Juhe API",
       "ver": "v3",
       "author": "lerd",
-      "status": "ok"
+      "status": "warn"
     },
     {
       "id": "qdy",

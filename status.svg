@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="380" height="546" viewBox="0 0 380 546" role="img" aria-labelledby="health-title health-desc">
   <title id="health-title">音源可用性</title>
-  <desc id="health-desc">共 18 个音源的状态检测结果，状态更新于 2026-12-26 15:13（北京时间）</desc>
+  <desc id="health-desc">共 18 个音源的状态检测结果，状态更新于 2026-12-26 17:26（北京时间）</desc>
 <style>
   :root{color-scheme:light dark}
   .bg{fill:#ffffff}
@@ -76,8 +76,8 @@
   <circle class="dot warn" cx="228" cy="475" r="5"/>
   <text class="fg cell" x="244" y="479">异常</text>
   <text class="fg cell" x="24" y="505">huibq</text>
-  <circle class="dot warn" cx="228" cy="501" r="5"/>
-  <text class="fg cell" x="244" y="505">异常</text>
+  <circle class="dot dead" cx="228" cy="501" r="5"/>
+  <text class="fg cell" x="244" y="505">失效</text>
   <line class="rule" x1="24" y1="514" x2="356" y2="514"/>
-  <text class="muted foot" x="24" y="534">状态更新于 2026-12-26 15:13（北京时间）</text>
+  <text class="muted foot" x="24" y="534">状态更新于 2026-12-26 17:26（北京时间）</text>
 </svg>

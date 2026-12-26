@@ -31,7 +31,8 @@ DEFAULT_SOURCES_DIR = Path('site') / 'src'
 HEALTH_STATE_REF = 'origin/health-status:health-state.json'
 
 # 已收录音源的展示覆盖表；未知音源回退到 latest.js 头部信息
-SOURCE_META: dict[str, dict[str, str]] = {
+SOURCE_META: dict[str, dict[str, Any]] = {
+    'allinone': {'zh': '仓库音源整合', 'en': 'Repository Music Source Integration', 'author': 'pdone', 'recommended': True},
     'changqing': {'zh': '长青 SVIP 音源', 'en': 'ChangQing SVIP', 'author': '元力菌'},
     'doubao': {'zh': '豆包定制', 'en': 'DouBao Custom', 'author': '豆包定制'},
     'feichangdao': {'zh': '非常刀', 'en': 'FeiChangDao', 'author': '群主要进去'},
@@ -113,6 +114,7 @@ def collect_sources(root: Path) -> list[dict[str, str]]:
             'en': meta.get('en') or fallback_name,
             'ver': normalize_version(header.get('version', '')),
             'author': meta.get('author') or sanitize_author(header.get('author', '')),
+            'recommended': bool(meta.get('recommended')),
         })
     return sources
 

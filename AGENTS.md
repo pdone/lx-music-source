@@ -4,6 +4,7 @@
 
 ## 项目结构
 
+- `allinone/` - 本仓库自营合集音源，对用户展示为「仓库音源整合」（`source.json` 元数据、`src/` Provider 与调度器源码、`build.js` 生成版本文件）
 - `archive/` - 已归档的失效音源（仅留档，不再维护，请勿导入）
 - `changqing/` - 长青 SVIP 音源
 - `fish/` - fish_music 音源
@@ -22,6 +23,7 @@
 - `CreateLatest.py` - 更新 latest.js 的脚本
 - `probe.py` - 音源可用性探测脚本（本地打印表格，`--svg` 时生成报告图片）
 - `build_site.py` - 生成官网音源数据 `site/data.js` 并同步 `site/src/` 的脚本
+- `tools/playback-probe/` - 只读播控探测工具（`extract_lx_data.py` 夹具提取、`probe.mjs` Provider 榜/整脚本探测）
 - `site/` - 官网静态站点（`index.html`、生成的 `data.js` 与 `src/`），可直接部署到 Cloudflare Pages
 - `design-demos/` - 官网设计原型与设计记录（仅作参考，不参与部署）
 - `health-status` 分支 - 数据分支（orphan），仅存放 `status.svg` 报告与 `health-state.json` 探测状态
@@ -53,9 +55,32 @@ python probe.py --svg status.svg # 额外把报告写成 SVG 图片
 
 ```bash
 python -m unittest discover -s tests
+node --test "allinone/tests/*.test.js" "tools/playback-probe/tests/*.test.mjs"
 ```
 
-使用标准库 `unittest`，核心用例不访问外网。
+核心用例使用标准库 `unittest` 与 Node 内置 `node:test` + 本地 mock HTTP 服务，不访问外网。
+
+### 构建聚合音源
+
+```bash
+node allinone/build.js
+python CreateLatest.py
+```
+
+- `node allinone/build.js` 由 `allinone/source.json` 与 `allinone/src/` 生成单个自包含的 `allinone/<version>.js`（无 `require`/`import`，含 `@preserve` 头部）；不要手工编辑生成文件
+- 版本号变更需同步 `CreateLatest.py` 的 `VERSIONS`，再由 `CreateLatest.py` 生成 `latest.js`
+- Provider 池与调度实现说明见 `allinone/src/`，探测命令与输出字段见 `tools/playback-probe/README.md`
+
+### 运行播控探测（只读本机洛雪数据）
+
+```bash
+python tools/playback-probe/extract_lx_data.py --out ./fixture.json
+node tools/playback-probe/probe.mjs --mode=provider --fixtures ./fixture.json --quality 320k --rounds 2
+node tools/playback-probe/probe.mjs --mode=script --fixtures ./fixture.json --quality 320k --rounds 2
+```
+
+- 只读读取本机洛雪 `LxDatas`（`user_api.json`、`lx.data.db`），不会修改洛雪配置或数据；结果默认写入系统临时目录，不自动提交
+- 真实播控探测由显式命令触发，不并入 `probe.py` 的每日主机探测工作流；参数与输出字段见 `tools/playback-probe/README.md`
 
 ### 生成官网数据
 

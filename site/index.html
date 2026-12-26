@@ -225,6 +225,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 
 .src-idx { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .src-main { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap; }
 .src-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.src-badge { display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: 0.02em; }
 .src-name { font-size: 19px; font-weight: 600; line-height: 1.35; }
 .src-dir { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
 .src-meta { display: flex; justify-content: flex-end; gap: 14px; flex-wrap: nowrap; white-space: nowrap; margin-top: 0; margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -467,7 +468,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 
         <div>
           <div class="sec-kicker">01</div>
           <h2 id="sourcesHeading" data-zh="音源目录" data-en="Source index"></h2>
-          <p class="sec-desc" data-zh="全部 18 个音源，可按名称或可用性排序。复制任意一条链接，在洛雪音乐的自定义源管理中在线导入。" data-en="All 18 sources, sortable by name or availability. Copy either link and import it via custom source management in LX Music."></p>
+          <p class="sec-desc" data-zh="全部 19 个音源，可按名称或可用性排序。复制任意一条链接，在洛雪音乐的自定义源管理中在线导入。" data-en="All 19 sources, sortable by name or availability. Copy either link and import it via custom source management in LX Music."></p>
         </div>
         <div class="search-box">
           <label class="sr-only" for="search" data-zh="搜索音源" data-en="Search sources"></label>
@@ -691,7 +692,8 @@ const SOURCES = (Array.isArray(SITE_DATA.sources) ? SITE_DATA.sources : [])
     en: typeof source.en === 'string' && source.en ? source.en : (source.zh || source.id),
     ver: typeof source.ver === 'string' && source.ver ? source.ver : '—',
     author: typeof source.author === 'string' && source.author ? source.author : '—',
-    status: ['ok', 'warn', 'dead', 'na'].includes(source.status) ? source.status : 'na'
+    status: ['ok', 'warn', 'dead', 'na'].includes(source.status) ? source.status : 'na',
+    recommended: source.recommended === true
   }));
 let statusUpdatedAt = typeof SITE_DATA.statusUpdatedAt === 'string' ? SITE_DATA.statusUpdatedAt : '';
 const STATUS_CODE_MAP = { '可用': 'ok', '异常': 'warn', '失效': 'dead' };
@@ -706,6 +708,7 @@ const TEXT = {
     copyLead: '复制', siteLink: '本站链接', rawLink: '原始链接', mirrorLink: '加速链接',
     copySiteAria: '复制 本站链接', copyRawAria: '复制 原始链接', copyMirrorAria: '复制 加速链接',
     copiedSite: '已复制本站链接', copiedRaw: '已复制原始链接', copiedMirror: '已复制加速链接',
+    recommended: '推荐', recommendedAria: '推荐音源',
     showing: '显示', of: '个音源', totalSep: ' / ',
     empty: '没有匹配的音源，换个关键词试试。'
   },
@@ -713,6 +716,7 @@ const TEXT = {
     copyLead: 'Copy', siteLink: 'Site link', rawLink: 'Raw link', mirrorLink: 'Mirror link',
     copySiteAria: 'Copy site link', copyRawAria: 'Copy raw link', copyMirrorAria: 'Copy mirror link',
     copiedSite: 'Site link copied', copiedRaw: 'Raw link copied', copiedMirror: 'Mirror link copied',
+    recommended: 'Recommended', recommendedAria: 'Recommended source',
     showing: 'Showing', of: 'sources', totalSep: ' of ',
     empty: 'No sources match. Try another keyword.'
   }
@@ -834,7 +838,7 @@ function renderSources() {
     return '<div class="src-row" id="src-' + s.id + '" data-id="' + s.id + '">' +
       '<span class="src-idx">' + index + '</span>' +
       '<div class="src-main">' +
-        '<div class="src-title"><span class="status-indicator ' + s.status + '" tabindex="0" role="img" aria-label="' + escapeHtml(statusLabel(s.status)) + '" data-tip="' + escapeHtml(statusLabel(s.status)) + '"><i></i></span><span class="src-name">' + escapeHtml(nameOf(s)) + '</span><span class="src-dir">' + escapeHtml(s.id) + '</span></div>' +
+        '<div class="src-title"><span class="status-indicator ' + s.status + '" tabindex="0" role="img" aria-label="' + escapeHtml(statusLabel(s.status)) + '" data-tip="' + escapeHtml(statusLabel(s.status)) + '"><i></i></span><span class="src-name">' + escapeHtml(nameOf(s)) + '</span>' + (s.recommended ? '<span class="src-badge" aria-label="' + escapeHtml(t.recommendedAria) + '">' + escapeHtml(t.recommended) + '</span>' : '') + '<span class="src-dir">' + escapeHtml(s.id) + '</span></div>' +
         '<div class="src-meta"><span>' + escapeHtml(s.ver) + '</span><span>' + escapeHtml(s.author) + '</span></div>' +
       '</div>' +
       '<div class="src-actions">' +

@@ -12,6 +12,23 @@
 > - https://lx-ms.vercel.app
 > - https://lx-ms.netlify.app
 
+<a id="allinone"></a>
+### 仓库音源整合
+
+把本仓库可用的多个音源合成一个，装一个就行，不用再装一堆音源逐个试。
+
+它自己不存歌，播放时自动向多个来源要播放链接：哪个先给出能正常播放的链接就用哪个，某个来源不行会自动换下一个。
+
+当本仓库收录的来源失效、恢复或新增时，仓库音源整合会同步更新，重新导入最新链接即可用上新版。
+
+```
+https://raw.githubusercontent.com/pdone/lx-music-source/main/allinone/latest.js
+```
+
+```
+https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/allinone/latest.js
+```
+
 <a id="changqing"></a>
 ### ChangQing
 

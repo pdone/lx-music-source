@@ -205,5 +205,31 @@ class OutputTests(unittest.TestCase):
             self.assertEqual(data['generatedAt'], '2026-01-01T00:00:00Z')
 
 
+class RecommendedSourceTests(unittest.TestCase):
+    def test_allinone_meta_and_recommended_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_latest(root, 'allinone', '/*!\n * @name 仓库音源整合\n * @version 1.0.0\n * @author pdone\n */\n')
+            _write_latest(root, 'xinghai', '/*!\n * @name 星海音乐源\n * @version v3.2.23\n * @author 万去了了\n */\n')
+            sources = {item['id']: item for item in build_site.collect_sources(root)}
+            self.assertEqual(sources['allinone']['zh'], '仓库音源整合')
+            self.assertEqual(sources['allinone']['en'], 'Repository Music Source Integration')
+            self.assertEqual(sources['allinone']['author'], 'pdone')
+            self.assertTrue(sources['allinone']['recommended'])
+            self.assertFalse(sources['xinghai']['recommended'])
+
+    def test_site_markup_has_recommended_badge_without_sort_change(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        html = (root / 'site' / 'index.html').read_text(encoding='utf-8')
+        self.assertIn("recommended: '推荐'", html)
+        self.assertIn("recommended: 'Recommended'", html)
+        self.assertIn("recommendedAria: '推荐音源'", html)
+        self.assertIn('src-badge', html)
+        self.assertIn('recommended === true', html)
+        self.assertIn('s.recommended', html)
+        filtered = html[html.index('function filteredSources()'):html.index('function renderSources()')]
+        self.assertNotIn('recommended', filtered)
+
+
 if __name__ == '__main__':
     unittest.main()

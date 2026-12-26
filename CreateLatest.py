@@ -12,6 +12,7 @@ if hasattr(sys.stdout, 'reconfigure'):
 
 # Latest Version Numbers
 VERSIONS = {
+    'allinone': '1.0.0',
     'changqing': '1.3.0',
     'doubao': '11.11',
     'feichangdao': '5',

@@ -1,7 +1,7 @@
 /* 此文件由 build_site.py 生成，请勿手工编辑 */
 window.LX_SITE_DATA = {
-  "generatedAt": "2026-12-26T07:04:51Z",
-  "statusUpdatedAt": "2026-12-22 01:07",
+  "generatedAt": "2026-12-26T09:25:09Z",
+  "statusUpdatedAt": "2026-12-26 01:07",
   "sources": [
     {
       "id": "allinone",
@@ -91,7 +91,7 @@ window.LX_SITE_DATA = {
       "ver": "v1.2.0",
       "author": "Huibq",
       "recommended": false,
-      "status": "dead"
+      "status": "warn"
     },
     {
       "id": "hyw",
@@ -118,7 +118,7 @@ window.LX_SITE_DATA = {
       "ver": "v3",
       "author": "lerd",
       "recommended": false,
-      "status": "warn"
+      "status": "ok"
     },
     {
       "id": "qdy",

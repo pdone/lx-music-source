@@ -1,9 +1,9 @@
 {
   "hosts": {
     "103.79.184.97": {
-      "consecutive_failures": 0,
-      "last_error": null,
-      "last_status": "可用"
+      "consecutive_failures": 1,
+      "last_error": "timeout",
+      "last_status": "异常"
     },
     "106.55.0.102": {
       "consecutive_failures": 0,
@@ -118,7 +118,7 @@
     "api.yaohud.cn": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_status": "异常"
+      "last_status": "可用"
     },
     "api.yunmge.com": {
       "consecutive_failures": 0,
@@ -126,9 +126,9 @@
       "last_status": "可用"
     },
     "api.yutangxiaowu.cn": {
-      "consecutive_failures": 1,
+      "consecutive_failures": 2,
       "last_error": "timeout",
-      "last_status": "异常"
+      "last_status": "失效"
     },
     "c.wwwweb.top": {
       "consecutive_failures": 0,
@@ -156,8 +156,8 @@
       "last_status": "可用"
     },
     "lxmusicapi.onrender.com": {
-      "consecutive_failures": 0,
-      "last_error": null,
+      "consecutive_failures": 1,
+      "last_error": "timeout",
       "last_status": "异常"
     },
     "m-api.ceseet.me": {
@@ -166,8 +166,8 @@
       "last_status": "可用"
     },
     "mcp.nianxinxz.com": {
-      "consecutive_failures": 0,
-      "last_error": null,
+      "consecutive_failures": 1,
+      "last_error": "timeout",
       "last_status": "异常"
     },
     "metings.qjqq.cn": {
@@ -178,7 +178,7 @@
     "music-api.gdstudio.xyz": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_status": "可用"
+      "last_status": "异常"
     },
     "music-dl.sayqz.com": {
       "consecutive_failures": 2,
@@ -211,9 +211,9 @@
       "last_status": "异常"
     },
     "ncm.kangqiovo.com": {
-      "consecutive_failures": 0,
-      "last_error": null,
-      "last_status": "可用"
+      "consecutive_failures": 1,
+      "last_error": "timeout",
+      "last_status": "异常"
     },
     "oiapi.net": {
       "consecutive_failures": 0,
@@ -272,6 +272,7 @@
     }
   },
   "sources": {
+    "allinone": "可用",
     "changqing": "可用",
     "doubao": "可用",
     "feichangdao": "可用",
@@ -290,5 +291,5 @@
     "xinghai": "可用",
     "xinglan": "可用"
   },
-  "updated_at": "2026-12-26 01:07"
+  "updated_at": "2026-12-26 15:13"
 }
